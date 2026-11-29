@@ -40,6 +40,6 @@ export const actions = {
 			complete: false
 		}
 		await db.createActivity(activity, participants);
-		redirect(303, resolve('/activities'));
+		redirect(303, '/activities');
 	}
 } satisfies Actions;
