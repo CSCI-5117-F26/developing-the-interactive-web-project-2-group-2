@@ -2,7 +2,7 @@
 	import favicon from '#lib/assets/favicon.svg';
   	import { resolve } from '$app/paths';
 	import type { LayoutProps } from './$types';
-	import { authClient } from "#lib/auth-client.js";
+	import { authClient } from "#lib/auth-client.ts";
 	import { goto } from '$app/navigation';
 
 	let { children, data }: LayoutProps = $props();
