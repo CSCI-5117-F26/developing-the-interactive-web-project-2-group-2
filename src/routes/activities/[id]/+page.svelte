@@ -6,6 +6,7 @@
 
     let {data} = $props();
     let {activity} = $derived(data);
+    let editFlag = $state(false);
 
     async function deleteActivity() {
         const url = '/api/activity';
@@ -20,19 +21,33 @@
             goto(resolve('/activities'));
         }
     }
+
+    async function update() {
+        return async ({ result, update }) => {
+            await update();               // applies redirect / invalidates load data
+            if (result.type === 'redirect' || result.type === 'success') {
+                editFlag = false;
+            }
+        };
+    }
 </script>
 
 <div id='activityPage'>
     <div id='topRowButtons'>
         <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
         <div id='editDeleteButton'>
-            <button>Edit</button>
-            <button onclick={deleteActivity}>Delete</button>
+            {#if editFlag == false}
+                <button onclick={()=>{editFlag = true}}>Edit</button>
+                <button onclick={deleteActivity}>Delete</button>
+            {:else}
+                <button onclick={()=>{editFlag = false}}>Cancel</button>
+            {/if}
         </div>
     </div>
     <div id='activityInfo'>
+        {#if editFlag == false}
         <div>
-            <p>Image here</p>   
+            <p>Image here</p>
             <!-- TODO: add image here -->
             {#if activity.scheduled == false}
                 <form method='POST' action='?/scheduled' use:enhance>
@@ -41,7 +56,7 @@
                 </form>
             {/if}
         </div>
-        <div id='details'>
+        <div>
             <h1>{activity.title}</h1>
             <div id='friendsList'>
                 {#if activity.participants.length != 0}
@@ -55,10 +70,32 @@
             <div id='details'>
                 <!-- TODO: CSS change to pill buttons -->
                 <p>{activity.date.$date}</p>
+                <p>{activity.location}</p>
                 <p>{activity.size}</p>
             </div>
             <p>{activity.description}</p>
         </div>
+        {:else}
+        <form method='POST' action="?/edit" enctype="multipart/form-data" use:enhance={update}>
+            <input type='hidden' name='editFlag' bind:value={editFlag}/>
+            <div>
+                <label>Image Upload <input type="file" name='image'/></label>
+            </div>
+            <div>
+                <h1><label>Title <input type="text" name='title' bind:value={activity.title}/></label></h1>
+                <div id='friendsList'>
+                    <!-- <label>Participants <input type="text" name='participants'/></label> -->
+                </div>
+                <div id='details'>
+                    <label>Date <input type="date" name='date'/></label>
+                    <label>Location <input type="text" name='location' bind:value={activity.location}/></label>
+                    <label>Size <input type="number" name='size' min=1 bind:value={activity.size}></label>
+                </div>
+                <label>Description <textarea name='description'>{activity.description}</textarea></label>
+                <button>Save</button>
+            </div>
+        </form>
+        {/if}
     </div>
 </div>
 

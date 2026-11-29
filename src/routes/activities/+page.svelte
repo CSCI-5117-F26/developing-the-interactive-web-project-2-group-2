@@ -29,6 +29,11 @@
 </div>
 
 <style>
+    #buttons {
+        display: flex;
+        justify-content: space-between;
+    }
+
     #activitiesList {
         display: flex;
         gap: 1em;
