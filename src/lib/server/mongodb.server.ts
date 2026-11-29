@@ -17,7 +17,6 @@ type FriendPreview = {
 
 export type Profile = {
     name: string,
-    username: string,
     friends: ObjectId[],
     bio: string,
     interests: string[]
@@ -59,7 +58,12 @@ export async function getNewActivities(limit=0) {
     return EJSON.serialize(upcomingActivities);
 }
 
-export async function createActivity(activity: Activity) {
+export async function createActivity(activity: Activity, participants: any[]) {
+    for (const participant of participants) {
+        participant.id = new ObjectId(participant.id);
+    }
+    activity.participants = participants;
+
     await activities.insertOne(activity);
 }
 
