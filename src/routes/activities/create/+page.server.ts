@@ -14,13 +14,18 @@ export const actions = {
 		}
 
 		const date = new Date(formData.get('date'));
+		const location = String(formData.get('location') ?? '').trim();
 		const size = Number(formData.get('size'));
+		
+		const image = formData.get('image');
+		// console.log(image);
 		// TODO: get image and lsit of participants
 
 		const activity = {
 			title: title,
 			description: description,
 			date: date,
+			location: location,
 			size: size,
 			participants: [],
 			image: null,

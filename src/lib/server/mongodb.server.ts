@@ -29,6 +29,7 @@ export type Activity = {
     title: string,
     description: string,
     date: Date,
+    location: string,
     size: number,
     participants: FriendPreview[],
     image: File | null,
@@ -65,6 +66,11 @@ export async function createActivity(activity: Activity) {
 export async function deleteActivity(id: string) {
     const res = await activities.deleteOne({_id: new ObjectId(id)});
     return res.deletedCount == 1;
+}
+
+export async function editActivity(modifiedActivity: any, id: string) {
+    const res = await activities.updateOne({_id: new ObjectId(id)}, {$set: modifiedActivity});
+    return res.modifiedCount == 1 && res.matchedCount == 1;
 }
 
 export async function scheduleActivity(id: string) {
