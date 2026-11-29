@@ -1,6 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
 import type { Actions } from './$types';
+import * as db from '#lib/server/mongodb.server.ts';
+import { ObjectId } from 'mongodb';
 
 export const actions = {
     login: async ({request}) => {
@@ -27,7 +29,7 @@ export const actions = {
         const password = String(formData.get('password') ?? '').trim();
 
         try {
-            await auth.api.signUpEmail({
+            const res = await auth.api.signUpEmail({
 				body: {
                     name,
 					email,
@@ -35,6 +37,19 @@ export const actions = {
 					callbackURL: '/onboarding'
 				}
 			});
+
+            if (res) {
+                const userId = res.user.id;
+                const profile = {
+                    name: name,
+                    friends: [],
+                    bio: '',
+                    interests: [],
+                    image: null,
+                    accountId: new ObjectId(userId)
+                }
+                await db.createProfile(profile);
+            }
         } catch {
             return fail(400, { message: 'Signup failed' });
         }

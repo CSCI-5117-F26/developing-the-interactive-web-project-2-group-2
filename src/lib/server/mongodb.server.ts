@@ -17,7 +17,7 @@ type FriendPreview = {
 
 export type Profile = {
     name: string,
-    friends: ObjectId[],
+    friends: FriendPreview[],
     bio: string,
     interests: string[]
     image: File | null,     // profile picture I don't know what type yet
@@ -87,4 +87,8 @@ export async function getProfile(id: string) {
 
     const user = await profiles.findOne({_id: new ObjectId(id)});
     return user ? EJSON.serialize(user) : null;
+}
+
+export async function createProfile(profile: Profile) {
+    await profiles.insertOne(profile);
 }
