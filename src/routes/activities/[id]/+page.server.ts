@@ -34,12 +34,11 @@ export const actions = {
                 console.log('update image to db');
             } else if (key == 'size' && Number(formData.get(key)) != 0) {
                 modifiedActivity.size = Number(formData.get(key));
-            } else if (String(formData.get(key)) != '' && key != 'date') {
+            } else if (String(formData.get(key)) != '') {
                 modifiedActivity[key] = String(formData.get(key));
-                // TODO: update date
-                // if (String(formData.get(key)) == 'date') {
-                //     modifiedActivity.key = new Date(String(formData.get(key)));
-                // }
+                if (key == 'date') {
+                    modifiedActivity[key] = new Date(String(formData.get(key)));
+                }
             }
         }
 

@@ -7,6 +7,7 @@
     let {data} = $props();
     let {activity} = $derived(data);
     let editFlag = $state(false);
+    let dateString = $derived(String(activity.date.$date).slice(0, 10));
 
     async function deleteActivity() {
         const url = '/api/activity';
@@ -87,7 +88,7 @@
                     <!-- <label>Participants <input type="text" name='participants'/></label> -->
                 </div>
                 <div id='details'>
-                    <label>Date <input type="date" name='date'/></label>
+                    <label>Date <input type="date" name='date' bind:value={dateString}/></label>
                     <label>Location <input type="text" name='location' bind:value={activity.location}/></label>
                     <label>Size <input type="number" name='size' min=1 bind:value={activity.size}></label>
                 </div>
