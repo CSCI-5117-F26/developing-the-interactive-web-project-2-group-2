@@ -12,11 +12,11 @@ export async function load({request, url}) {
 
     if (url.pathname == '/signin') {
         if (session) {
-            redirect(303, resolve('/dashboard'));
+            redirect(303, '/dashboard');
         }
     } else if (url.pathname != '/') {
         if (!session) {
-            redirect(303, resolve('/signin'));
+            redirect(303, '/signin');
         } else {
             return {user, userId, activities: await db.getActivities()};
         }
