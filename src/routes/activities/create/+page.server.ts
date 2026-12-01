@@ -1,7 +1,6 @@
 import * as db from '#lib/server/mongodb.server.js';
 import type { Actions } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
-import { resolve } from '$app/paths';
 import { auth } from '#lib/auth.ts';
 
 export const actions = {
