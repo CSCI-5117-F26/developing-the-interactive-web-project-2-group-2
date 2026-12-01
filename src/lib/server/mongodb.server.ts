@@ -92,3 +92,8 @@ export async function getProfile(id: string) {
 export async function createProfile(profile: Profile) {
     await profiles.insertOne(profile);
 }
+
+export async function editProfile(modifiedProfile: any, id: string) {
+    const res = await profiles.updateOne({accountId: new ObjectId(id)}, {$set: modifiedProfile});
+    return res.modifiedCount == 1 && res.matchedCount == 1;
+}
