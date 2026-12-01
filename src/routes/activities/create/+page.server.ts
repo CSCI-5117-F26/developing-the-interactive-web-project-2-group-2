@@ -11,11 +11,15 @@ export const actions = {
 		const title = String(formData.get('title') ?? '').trim();
 		const description = String(formData.get('description') ?? '').trim();
 
-		if (title == '' || !formData.get('date') || description == '') {
+		if (title == '' || description == '') {
 			return fail(400, 'Bad Input');
 		}
 
-		const date = new Date(formData.get('date'));
+		let date = null;
+		if (formData.get('date')) {
+			date = new Date(formData.get('date'));
+		}
+
 		const location = String(formData.get('location') ?? '').trim();
 		const size = Number(formData.get('size'));
 

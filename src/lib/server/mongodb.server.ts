@@ -27,7 +27,7 @@ export type Profile = {
 export type Activity = {
     title: string,
     description: string,
-    date: Date,
+    date: Date | null,
     location: string,
     size: number,
     participants: FriendPreview[],
