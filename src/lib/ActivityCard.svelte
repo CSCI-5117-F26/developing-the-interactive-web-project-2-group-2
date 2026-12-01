@@ -8,7 +8,9 @@
 <div id='activityCard'>
     <div id='card'>
         <a href={resolve('/activities/[id]', {id: activity._id.$oid})}><h1>{activity.title}</h1></a>
-        <h3>{activity.date.$date}</h3>
+        {#if activity.date != null}
+            <h3>{activity.date.$date}</h3>
+        {/if}
         {#if activity.image == null}
             <p>{activity.description}</p>
         {/if}
