@@ -1,0 +1,128 @@
+<script lang='ts'>
+    import FriendCard from '#lib/FriendCard.svelte';
+    import { enhance } from '$app/forms';
+    import { goto, refreshAll } from '$app/navigation';
+    import {resolve} from '$app/paths';
+
+    let {data} = $props();
+    let {activity} = $derived(data);
+    let editFlag = $state(false);
+    let dateString = $derived(String(activity.date.$date).slice(0, 10));
+
+    async function deleteActivity() {
+        const url = '/api/activity';
+        const res = await fetch(url, {
+            method: 'delete',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: activity._id.$oid})
+        });
+
+        if (res.ok) {
+            await refreshAll();
+            goto(resolve('/activities'));
+        }
+    }
+
+    async function update() {
+        return async ({ result, update }) => {
+            await update();               // applies redirect / invalidates load data
+            if (result.type === 'redirect' || result.type === 'success') {
+                editFlag = false;
+            }
+        };
+    }
+</script>
+
+<div id='activityPage'>
+    <div id='topRowButtons'>
+        <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
+        <div id='editDeleteButton'>
+            {#if editFlag == false}
+                <button onclick={()=>{editFlag = true}}>Edit</button>
+                <button onclick={deleteActivity}>Delete</button>
+            {:else}
+                <button onclick={()=>{editFlag = false}}>Cancel</button>
+            {/if}
+        </div>
+    </div>
+    <div id='activityInfo'>
+        {#if editFlag == false}
+        <div>
+            <p>Image here</p>
+            <!-- TODO: add image here -->
+            {#if activity.scheduled == false}
+                <form method='POST' action='?/scheduled' use:enhance>
+                    <input type="hidden" name='id' value={activity._id.$oid}>
+                    <button>Schedule!</button>
+                </form>
+            {/if}
+        </div>
+        <div>
+            <h1>{activity.title}</h1>
+            <div id='friendsList'>
+                {#if activity.participants.length != 0}
+                    {#each activity.participants as participant}
+                        <FriendCard />
+                    {/each}
+                {:else}
+                    <p>No current participants</p>
+                {/if}
+            </div>
+            <div id='details'>
+                <!-- TODO: CSS change to pill buttons -->
+                <p>{activity.date.$date}</p>
+                <p>{activity.location}</p>
+                <p>{activity.size}</p>
+            </div>
+            <p>{activity.description}</p>
+        </div>
+        {:else}
+        <form method='POST' action="?/edit" enctype="multipart/form-data" use:enhance={update}>
+            <input type='hidden' name='editFlag' bind:value={editFlag}/>
+            <div>
+                <label>Image Upload <input type="file" name='image'/></label>
+            </div>
+            <div>
+                <h1><label>Title <input type="text" name='title' bind:value={activity.title}/></label></h1>
+                <div id='friendsList'>
+                    <!-- <label>Participants <input type="text" name='participants'/></label> -->
+                </div>
+                <div id='details'>
+                    <label>Date <input type="date" name='date' bind:value={dateString}/></label>
+                    <label>Location <input type="text" name='location' bind:value={activity.location}/></label>
+                    <label>Size <input type="number" name='size' min=1 bind:value={activity.size}></label>
+                </div>
+                <label>Description <textarea name='description'>{activity.description}</textarea></label>
+                <button>Save</button>
+            </div>
+        </form>
+        {/if}
+    </div>
+</div>
+
+<style>
+    #activityPage {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #activityInfo {
+        display: flex;
+        gap: 1em;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    #topRowButtons {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    #editDeleteButton {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1em;
+        flex-wrap: wrap;
+    }
+</style>
