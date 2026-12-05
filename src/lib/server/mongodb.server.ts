@@ -98,11 +98,13 @@ export async function editProfile(modifiedProfile: any, id: string) {
     return res.modifiedCount == 1 && res.matchedCount == 1;
 }
 
-export async function getFriends(limit=0, accountId: ObjectId) {
+export async function getFriends(limit=0, accountId: string) {
     if (!ObjectId.isValid(accountId)) return [];
-    const profile = await profiles.findOne({accountId: accountId});
+    const oid = new ObjectId(accountId);
+    const profile = await profiles.findOne({accountId: oid});
     if (!profile?.friends) return [];
-    const friends = limit == 0 ? profile.friends : profile.friends.slice(0, limit);
+    const friendIds = limit == 0 ? profile.friends : profile.friends.slice(0, limit);
+    const friends = await profiles.find({accountId: {$in:friendIds}}).toArray();
     return EJSON.serialize(friends);
 }
 
