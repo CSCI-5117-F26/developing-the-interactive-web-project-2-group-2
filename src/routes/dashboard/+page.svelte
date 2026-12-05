@@ -5,14 +5,22 @@
     import {resolve} from '$app/paths';
 
     let {data} = $props();
-    let {upcomingActivities, newActivities} = $derived(data);
+    let {upcomingActivities, newActivities, friends} = $derived(data);
 </script>
 
 <div id='dashboard'>
     <div id='friends'>
         <div id='friendsList'>
             <a href={resolve('/friends')}><h1>Your Friends</h1></a>
-            <FriendCard/>
+            {#if upcomingActivities.length != 0}
+                <div class='preview'>
+                    {#each friends as friend}
+                        <FriendCard friend={friend}/>
+                    {/each}
+                </div>
+            {:else}
+                <p>No upcoming scheduled activities</p>
+            {/if}
         </div>
         <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
         <button onclick={()=>{goto(resolve('/activities/create'))}}>Create New Event</button>
