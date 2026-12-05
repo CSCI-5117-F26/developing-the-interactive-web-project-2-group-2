@@ -19,7 +19,7 @@
                     {/each}
                 </div>
             {:else}
-                <p>No upcoming scheduled activities</p>
+                <p>No friends added yet!</p>
             {/if}
         </div>
         <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>

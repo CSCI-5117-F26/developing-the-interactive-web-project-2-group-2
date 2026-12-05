@@ -66,6 +66,15 @@ export async function getFriends(limit=0, accountId: ObjectId) {
     return EJSON.serialize(friends);
 }
 
+export async function searchProfiles(searchInput: string) {
+    const trimStr = searchInput.trim();
+    if (!trimStr) return [];
+    // if user inputs regex characters don't want that to alter the search
+    const escapedStr = trimStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const result = await profiles.find({name: { $regex: escapedStr, $options: 'i' }}).toArray();
+    return EJSON.serialize(result);
+}
+
 export async function createActivity(activity: Activity, participants: any[]) {
     for (const participant of participants) {
         participant.id = new ObjectId(participant.id);
