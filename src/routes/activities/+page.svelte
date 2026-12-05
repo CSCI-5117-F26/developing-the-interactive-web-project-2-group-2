@@ -6,19 +6,19 @@
     let {data} = $props();
     let {activities} = $derived(data);
 
-    let search = $state('');
-    async function searchActivity() {
-
-    }
+    let query = $state('');
 </script>
 
 <div id='activities'>
     <div id='buttons'>
-        <button onclick={()=>{goto(resolve('/activities/create'))}}>Add</button>
-        <div id='search'>
-            <input type='text' name='search' placeholder="search" bind:value={search}>
-            <button onclick={()=>{searchActivity()}}>Search</button>
+        <div>
+            <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
+            <button onclick={()=>{goto(resolve('/activities/create'))}}>Add</button>
         </div>
+        <form method='GET' action='/activities'>
+            <input type='text' name='query' placeholder="Search Activities" bind:value={query}>
+            <button>Search</button>
+        </form>
     </div>
 
     <div id='activitiesList'>
