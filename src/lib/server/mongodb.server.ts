@@ -58,6 +58,14 @@ export async function getNewActivities(limit=0) {
     return EJSON.serialize(upcomingActivities);
 }
 
+export async function getFriends(limit=0, accountId: ObjectId) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const profile = await profiles.findOne({accountId: accountId});
+    if (!profile?.friends) return [];
+    const friends = limit == 0 ? profile.friends : profile.friends.slice(0, limit);
+    return EJSON.serialize(friends);
+}
+
 export async function createActivity(activity: Activity, participants: any[]) {
     for (const participant of participants) {
         participant.id = new ObjectId(participant.id);
