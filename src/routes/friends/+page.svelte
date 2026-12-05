@@ -7,7 +7,7 @@
     let {friends} = $derived(data);
 
     let search = $state('');
-    async function searchActivity() {
+    async function searchFriend() {
 
     }
 </script>
@@ -17,7 +17,7 @@
         <button onclick={()=>{goto(resolve('/friends/add'))}}>Add</button>
         <div id='search'>
             <input type='text' name='search' placeholder="search" bind:value={search}>
-            <button onclick={()=>{searchActivity()}}>Search</button>
+            <button onclick={()=>{searchFriend()}}>Search</button>
         </div>
     </div>
 
@@ -34,7 +34,7 @@
         justify-content: space-between;
     }
 
-    #activitiesList {
+    #friendsList {
         display: flex;
         gap: 1em;
         flex-wrap: wrap;

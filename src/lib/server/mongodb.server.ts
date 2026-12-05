@@ -71,6 +71,7 @@ export async function searchProfiles(searchInput: string) {
     if (!trimStr) return [];
     // if user inputs regex characters don't want that to alter the search
     const escapedStr = trimStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // regex 'i' for case insensitive substring matching
     const result = await profiles.find({name: { $regex: escapedStr, $options: 'i' }}).toArray();
     return EJSON.serialize(result);
 }
