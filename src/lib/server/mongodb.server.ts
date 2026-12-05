@@ -17,7 +17,7 @@ type FriendPreview = {
 
 export type Profile = {
     name: string,
-    friends: FriendPreview[],
+    friends: ObjectId[],
     bio: string,
     interests: string[]
     image: File | null,     // profile picture I don't know what type yet
@@ -117,4 +117,45 @@ export async function createProfile(profile: Profile) {
 export async function editProfile(modifiedProfile: any, id: string) {
     const res = await profiles.updateOne({accountId: new ObjectId(id)}, {$set: modifiedProfile});
     return res.modifiedCount == 1 && res.matchedCount == 1;
+}
+
+export async function getFriends(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const profile = await profiles.findOne({accountId: oid});
+    if (!profile?.friends) return [];
+    const friendIds = limit == 0 ? profile.friends : profile.friends.slice(0, limit);
+    const friends = await profiles.find({accountId: {$in:friendIds}}).toArray();
+    return EJSON.serialize(friends);
+}
+
+export async function searchProfiles(searchInput: string) {
+    const trimStr = searchInput.trim();
+    if (!trimStr) return [];
+    // if user inputs regex characters don't want that to alter the search
+    const escapedStr = trimStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // regex 'i' for case insensitive substring matching
+    const result = await profiles.find({name: { $regex: escapedStr, $options: 'i' }}).toArray();
+    return EJSON.serialize(result);
+}
+
+export async function addfriend(userAccId: string, targetAccId: string) {
+    if (!ObjectId.isValid(userAccId) || !ObjectId.isValid(targetAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    const targetOID = new ObjectId(targetAccId);
+
+    // can't add self
+    if (userAccId == targetAccId) return false;
+
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $addToSet: { friends: targetOID } }
+    );
+
+    const profile = await profiles.findOne({accountId: userOID});
+    console.log("DB FRIENDS LIST: " + profile?.friends);
+    console.log(result.matchedCount);
+
+    return result.matchedCount === 1;
 }
