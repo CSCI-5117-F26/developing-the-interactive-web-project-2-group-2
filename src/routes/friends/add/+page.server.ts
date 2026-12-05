@@ -11,5 +11,20 @@ export const actions = {
 		const query = String(formData.get('search') ?? '').trim();
 		const results = await db.searchProfiles(query);
 		return {results: results};
+	},
+
+	addFriend: async({request, locals}) => {
+		const formData = await request.formData();
+		const targetAccId = String(formData.get('targetAccId') ?? '').trim();
+		const currentUserId = String(locals.user.id ?? locals.user._id ?? '').trim();
+    	console.log('addFriend debug:', { currentUserId, targetAccId });
+		if (!targetAccId) {
+            return fail(400, { message: "Missing target account ID" });
+        }
+
+		const success = await db.addfriend(locals.user.id, targetAccId);
+		if (!success) {
+            return fail(400, { message: "Failed to add friend" });
+        }
 	}
 } satisfies Actions;

@@ -18,7 +18,10 @@
             {#each form.results as profile}
                 <li>
                     <p>{profile.name}</p>
-                    <button></button>
+                    <form method='post' action='?/addFriend' use:enhance>
+                        <input type='hidden' name='targetAccId' value={profile.accountId.$oid}/>
+                        <button type='submit'>Add</button>
+                    </form>
                 </li>
             {/each}
         </ul>
