@@ -36,8 +36,29 @@ export type Activity = {
     complete: boolean
 }
 
-export async function getActivities() {
-    const activityList = await activities.find().toArray();
+// Help from AI for escaping and bug fixes
+function escapeRegex(str: string) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export async function getActivities(query='') {
+    let activityList;
+    if (query == '') {
+        activityList = await activities.find().toArray();
+    } else {
+        let conditions = [];
+        let q = query.trim();
+        if (q != '') {
+            const rx = new RegExp(escapeRegex(q), 'i');
+            conditions.push({ $or: [{ title: rx }, { description: rx }, { location: rx }] });   // Help from AI to structure the conditions
+
+            const mongoFilter = conditions.length ? { $and: conditions } : {};
+            activityList = await activities.find(mongoFilter).toArray();
+        } else {
+            activityList = await activities.find().toArray();
+        }
+    }
+
     return EJSON.serialize(activityList);
 }
 

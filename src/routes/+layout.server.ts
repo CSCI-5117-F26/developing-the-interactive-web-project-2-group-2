@@ -18,7 +18,7 @@ export async function load({request, url}) {
         if (!session) {
             redirect(303, '/signin');
         } else {
-            return {user, userId, activities: await db.getActivities()};
+            return {user, userId};
         }
     }
 }

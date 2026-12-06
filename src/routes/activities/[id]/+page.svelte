@@ -7,7 +7,10 @@
     let {data} = $props();
     let {activity} = $derived(data);
     let editFlag = $state(false);
-    let dateString = $derived(String(activity.date.$date).slice(0, 10));
+    let dateString = $state('');
+    if (activity.date != null) {
+        dateString = String(activity.date.$date).slice(0, 10);
+    }
 
     async function deleteActivity() {
         const url = '/api/activity';
@@ -70,7 +73,9 @@
             </div>
             <div id='details'>
                 <!-- TODO: CSS change to pill buttons -->
+                {#if activity.date != null}
                 <p>{activity.date.$date}</p>
+                {/if}
                 <p>{activity.location}</p>
                 <p>{activity.size}</p>
             </div>
