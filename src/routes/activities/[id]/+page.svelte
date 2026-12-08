@@ -42,6 +42,16 @@
         participantsList = participantsList.filter((p) => p.id != id);
     }
 
+    // helper function to serach participants list for specific user
+    function searchParticipantsList(userId: string) {
+        for (const participant of participantsList) {
+            if (participant.id == userId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     async function deleteActivity() {
         const url = '/api/activity';
         const res = await fetch(url, {
@@ -70,11 +80,13 @@
     <div id='topRowButtons'>
         <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
         <div id='editDeleteButton'>
-            {#if editFlag == false && userId == activity.creator.$oid}
-                <button onclick={()=>{editFlag = true}}>Edit</button>
-                <button onclick={deleteActivity}>Delete</button>
-            {:else}
-                <button onclick={()=>{editFlag = false}}>Cancel</button>
+            {#if userId == activity.creator.$oid}
+                {#if editFlag == false}
+                    <button onclick={()=>{editFlag = true}}>Edit</button>
+                    <button onclick={deleteActivity}>Delete</button>
+                {:else}
+                    <button onclick={()=>{editFlag = false}}>Cancel</button>
+                {/if}
             {/if}
         </div>
     </div>
@@ -89,11 +101,11 @@
                     <input type="hidden" name='id' value={activity._id.$oid}>
                     <button>Schedule!</button>
                 </form>
-                <!-- {:else if }
-                <form>
+                {:else if !searchParticipantsList(String(userId))}
+                <form method='POST' action='?/join' use:enhance>
                     <input type="hidden" name='id' value={activity._id.$oid}>
-                    <button>Join!</button>
-                </form> -->
+                    <button>Ask to Join!</button>
+                </form>
                 {/if}
             {/if}
         </div>

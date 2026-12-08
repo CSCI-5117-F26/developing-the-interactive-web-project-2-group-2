@@ -62,5 +62,10 @@ export const actions = {
         }
 
         redirect(303, resolve('/activities/[id]', {id: String(params.id)}));
+    },
+
+    join: async ({request}) => {
+        console.log('sending request to join activity to owner');
+        // push/send notification to creator of activity
     }
 } satisfies Actions;
