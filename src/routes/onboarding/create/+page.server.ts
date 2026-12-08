@@ -1,10 +1,16 @@
 import * as db from '#lib/server/mongodb.server.js';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
 
+export const load: PageServerLoad = async ({ request }) => {
+    const session = await auth.api.getSession({ headers: request.headers });
+    const friends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
+    return { friends };
+};
+
 export const actions = {
-    create: async({request}) => {       // TODO: change to using api endpoint instead of form action to reduce duplicated code
+    create: async({request}) => {
         const session = await auth.api.getSession({ headers: request.headers });
         const formData = await request.formData();
         const title = String(formData.get('title') ?? '').trim();
