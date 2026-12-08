@@ -1,7 +1,12 @@
 import * as db from '#lib/server/mongodb.server.js';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
+
+export const load: PageServerLoad = async () => {
+    const friends = await db.getProfiles();
+    return { friends };
+};
 
 export const actions = {
 	create: async({request}) => {

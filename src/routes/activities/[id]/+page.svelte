@@ -90,7 +90,7 @@
             <div>
                 <h1><label>Title <input type="text" name='title' bind:value={activity.title}/></label></h1>
                 <div id='friendsList'>
-                    <!-- <label>Participants <input type="text" name='participants'/></label> -->
+                    <label>Participants <input type="text" name='participants'/></label>
                 </div>
                 <div id='details'>
                     <label>Date <input type="date" name='date' bind:value={dateString}/></label>

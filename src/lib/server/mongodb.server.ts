@@ -118,3 +118,8 @@ export async function editProfile(modifiedProfile: any, id: string) {
     const res = await profiles.updateOne({accountId: new ObjectId(id)}, {$set: modifiedProfile});
     return res.modifiedCount == 1 && res.matchedCount == 1;
 }
+
+export async function getProfiles() {
+    const users = await profiles.find().toArray();
+    return EJSON.serialize(users);
+}
