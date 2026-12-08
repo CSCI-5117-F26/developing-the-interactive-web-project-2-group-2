@@ -6,10 +6,13 @@ import { auth } from '#lib/auth.ts';
 
 export const actions = {
 	search: async({request}) => {
-		// TODO: only display profiles that AREN'T already added by this user?
+		const session = await auth.api.getSession({ headers: request.headers });
+		const user = session?.user ?? null;
+		const userId = String(session?.user.id);
+
 		const formData = await request.formData();
 		const query = String(formData.get('search') ?? '').trim();
-		const results = await db.searchProfiles(query);
+		const results = await db.searchProfiles(query, userId);
 		return {results: results};
 	},
 

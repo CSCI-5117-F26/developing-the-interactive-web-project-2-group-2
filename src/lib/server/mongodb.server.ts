@@ -129,13 +129,26 @@ export async function getFriends(limit=0, accountId: string) {
     return EJSON.serialize(friends);
 }
 
-export async function searchProfiles(searchInput: string) {
+export async function searchProfiles(searchInput: string, accountId: string) {
+    // profile search query, exclude the user's account and any accounts they're already friends with
+
     const trimStr = searchInput.trim();
     if (!trimStr) return [];
     // if user inputs regex characters don't want that to alter the search
     const escapedStr = trimStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // regex 'i' for case insensitive substring matching
-    const result = await profiles.find({name: { $regex: escapedStr, $options: 'i' }}).toArray();
+    const filter: Record<string, unknown> = {name: { $regex: escapedStr, $options: 'i' }};
+
+    if (accountId && ObjectId.isValid(accountId)) {
+        const oid = new ObjectId(accountId);
+        const userProfile = await profiles.findOne(
+            { accountId: oid },
+            { projection: { friends: 1 } }
+        );
+        filter.accountId = { $nin: [oid, ...(userProfile?.friends ?? [])]};
+    }
+
+    const result = await profiles.find(filter).toArray();
     return EJSON.serialize(result);
 }
 
