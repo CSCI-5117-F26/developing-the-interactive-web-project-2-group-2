@@ -53,6 +53,6 @@ export const actions = {
         } catch {
             return fail(400, { message: 'Signup failed' });
         }
-        return redirect(303, '/onboarding');
+        return redirect(303, '/onboarding/profile');
     }
 } satisfies Actions;
