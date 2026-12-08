@@ -3,6 +3,6 @@
 </script>
 
 <!-- Creates new activity, DOES NOT schedule it! -->
-<div id='newActivity'>
+<div class='newActivity'>
     <CreateActivity/>
 </div>
