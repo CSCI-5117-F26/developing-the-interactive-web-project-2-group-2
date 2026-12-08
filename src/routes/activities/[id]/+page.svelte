@@ -5,8 +5,9 @@
     import {resolve} from '$app/paths';
 
     let {data} = $props();
-    let {activity} = $derived(data);
+    let {activity, userId} = $derived(data);
     let availableFriends = $derived(data.availableFriends ?? []);
+
     let editFlag = $state(false);
     let dateString = $state('');
     if (activity.date != null) {
@@ -69,7 +70,7 @@
     <div id='topRowButtons'>
         <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
         <div id='editDeleteButton'>
-            {#if editFlag == false}
+            {#if editFlag == false && userId == activity.creator.$oid}
                 <button onclick={()=>{editFlag = true}}>Edit</button>
                 <button onclick={deleteActivity}>Delete</button>
             {:else}
@@ -83,10 +84,17 @@
             <p>Image here</p>
             <!-- TODO: add image here -->
             {#if activity.scheduled == false}
+                {#if userId == activity.creator.$oid}
                 <form method='POST' action='?/scheduled' use:enhance>
                     <input type="hidden" name='id' value={activity._id.$oid}>
                     <button>Schedule!</button>
                 </form>
+                <!-- {:else if }
+                <form>
+                    <input type="hidden" name='id' value={activity._id.$oid}>
+                    <button>Join!</button>
+                </form> -->
+                {/if}
             {/if}
         </div>
         <div>
@@ -142,7 +150,7 @@
                 <div id='details'>
                     <label>Date <input type="date" name='date' bind:value={dateString}/></label>
                     <label>Location <input type="text" name='location' bind:value={activity.location}/></label>
-                    <label>Size <input type="number" name='size' min=1 bind:value={activity.size}></label>
+                    <label>Size <input type="number" name='size' bind:value={activity.size}></label>
                 </div>
                 <label>Description <textarea name='description'>{activity.description}</textarea></label>
                 <button>Save</button>

@@ -33,7 +33,7 @@
         <label>Title <input type="text" name='title' required></label>
         <label>Date <input type="date" name='date'></label>
         <label>Location <input type='text' name='location'></label>
-        <label>Number of participants <input type="number" name='size' min=1 required></label>
+        <label>Number of participants <input type="number" name='size'></label>
         <!-- TODO: allow users to enter multiple users' names -->
         <div>
 			<label>
@@ -56,7 +56,7 @@
 				{/each}
 			</ul>
 		</div>
-        <label>Description <textarea name='description' required></textarea></label>
+        <label>Description <textarea name='description'></textarea></label>
         <label>Image <input type="file" name='image'/></label>
         <button>Create</button>
     </form>
