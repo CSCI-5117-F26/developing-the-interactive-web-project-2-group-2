@@ -4,9 +4,9 @@
 
 <!-- Creates new activity, DOES NOT schedule it! -->
 <!-- TODO: work on images -->
-<div id='newActivity'>
+<div class='new-activity stack'>
     <h1>Create New Activity</h1>
-    <form method='post' action='?/create' enctype="multipart/form-data" use:enhance>
+    <form class="stack" method='post' action='?/create' enctype="multipart/form-data" use:enhance>
         <label>Title <input type="text" name='title' required></label>
         <label>Date <input type="date" name='date'></label>
         <label>Location <input type='text' name='location'></label>
@@ -18,3 +18,4 @@
         <button>Create</button>
     </form>
 </div>
+

@@ -4,7 +4,7 @@
     import { resolve } from "$app/paths";
 </script>
 
-<div id='create'>
+<div class='create stack'>
     <CreateActivity/>
     <button onclick={()=>{goto(resolve('/onboarding/friends'))}}>Skip</button>
 </div>
