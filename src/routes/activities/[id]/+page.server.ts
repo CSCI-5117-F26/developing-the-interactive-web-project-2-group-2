@@ -1,9 +1,9 @@
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import * as db from '#lib/server/mongodb.server.ts';
 
-export const load: PageLoad = async ({parent, params}) => {
+export const load: PageServerLoad = async ({parent, params}) => {
     // const {userId} = await parent();
     const activity = await db.getActivity(params.id);
     if (activity == null) {

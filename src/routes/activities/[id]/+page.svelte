@@ -63,9 +63,9 @@
         <div>
             <h1>{activity.title}</h1>
             <div id='friendsList'>
-                {#if activity.participants.length != 0}
+                {#if activity.participants?.length}
                     {#each activity.participants as participant}
-                        <FriendCard />
+                        <FriendCard friend={participant}/>
                     {/each}
                 {:else}
                     <p>No current participants</p>
