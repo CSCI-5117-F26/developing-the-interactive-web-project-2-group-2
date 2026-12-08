@@ -5,8 +5,8 @@
     let activity = $derived(props.activity);
 </script>
 
-<div id='activityCard'>
-    <div id='card'>
+<div class='activityCard'>
+    <div class='card'>
         <a href={resolve('/activities/[id]', {id: activity._id.$oid})}><h1>{activity.title}</h1></a>
         {#if activity.date != null}
             <h3>{activity.date.$date}</h3>
@@ -18,12 +18,15 @@
 </div>
 
 <style>
-    #activityCard {
+    .activityCard {
         display: flex;
     }
 
-    #card {
-        background-color: lightgray;
-        padding: 1em;
+    .card {
+        min-height: var(--card-min-height, 200px);
+		padding: var(--space-2);
+		overflow: hidden;
+		background: var(--color-box);
+		border: var(--border);
     }
 </style>

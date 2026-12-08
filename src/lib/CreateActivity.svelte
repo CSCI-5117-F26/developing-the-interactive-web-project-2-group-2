@@ -6,7 +6,7 @@
 	let participantsList = $state<{ id: string; name: string }[]>([]);
 	let selectedId = $state('');
 
-	function addFriend() {
+	function addFriendActivity() {
         if (selectedId == '') return;
         const inList = participantsList.some((p) => p.id == selectedId);
         if (inList) return;
@@ -18,16 +18,16 @@
         }
     }
 
-	function removeFriend(id: string) {
+	function removeFriendActivity(id: string) {
 		participantsList = participantsList.filter((p) => p.id != id);
 	}
 </script>
 
 <!-- Creates new activity, DOES NOT schedule it! -->
 <!-- TODO: work on images -->
-<div id='newActivity'>
+<div class='new-activity stack'>
     <h1>Create New Activity</h1>
-    <form method='post' action='?/create' enctype="multipart/form-data" use:enhance>
+    <form class="stack" method='post' action='?/create' enctype="multipart/form-data" use:enhance>
         <input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
 
         <label>Title <input type="text" name='title' required></label>
@@ -41,17 +41,17 @@
 				<select bind:value={selectedId}>
 					<option value="">Add friends</option>
 					{#each friends as friend}
-						<option value={friend.id}>{friend.name}</option>
+						<option value={friend.accountId.$oid}>{friend.name}</option>
 					{/each}
 				</select>
 			</label>
-			<button type="button" onclick={addFriend}>Add</button>
+			<button type="button" onclick={addFriendActivity}>Add</button>
 
 			<ul>
 				{#each participantsList as participant}
 					<li>
 						{participant.name}
-						<button type="button" onclick={() => removeFriend(participant.id)}>Remove</button>
+						<button type="button" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
 					</li>
 				{/each}
 			</ul>
@@ -61,3 +61,4 @@
         <button>Create</button>
     </form>
 </div>
+

@@ -3,7 +3,31 @@
     import { resolve } from "$app/paths";
 </script>
 
-<div id='landingPage'>
-    <p>Image/Logo here</p>
+<div class='landing'>
+    <div class='splash'> 
+        <p>Image/Logo here</p>
+    </div>
+    
     <button onclick={()=>{goto(resolve('/signin'))}}>Try it Now!</button>
 </div>
+
+<style>
+    .landing {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--big-gap);
+		padding-top: 4rem;
+	}
+
+	.splash {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 20rem;
+        height: 10rem;
+		background: var(--color-box);
+		border: var(--border);
+	}
+</style>
+
