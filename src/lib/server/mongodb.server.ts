@@ -7,8 +7,8 @@ export const client = new MongoClient(MONGODB_URI);
 attachDatabasePool(client);
 
 export const database = client.db('project2');  // we can change later
-const activities = database.collection('activities');
-const profiles = database.collection('profiles');
+const activities = database.collection<Activity>('activities');
+const profiles = database.collection<Profile>('profiles');
 
 type FriendPreview = {
     id: ObjectId,
@@ -156,6 +156,20 @@ export async function addfriend(userAccId: string, targetAccId: string) {
     const profile = await profiles.findOne({accountId: userOID});
     console.log("DB FRIENDS LIST: " + profile?.friends);
     console.log(result.matchedCount);
+
+    return result.matchedCount === 1;
+}
+
+export async function removeFriend(userAccId: string, targetAccId: string) {
+    if (!ObjectId.isValid(userAccId) || !ObjectId.isValid(targetAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    const targetOID = new ObjectId(targetAccId);
+    
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $pull: { friends: targetOID } }
+    );
 
     return result.matchedCount === 1;
 }
