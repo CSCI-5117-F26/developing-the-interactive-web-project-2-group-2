@@ -104,6 +104,8 @@
                 {:else if !searchParticipantsList(String(userId))}
                 <form method='POST' action='?/join' use:enhance>
                     <input type="hidden" name='id' value={activity._id.$oid}>
+                    
+                    <!-- TODO: check if request was already sent -->
                     <button>Ask to Join!</button>
                 </form>
                 {/if}
