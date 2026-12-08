@@ -103,6 +103,26 @@ export async function scheduleActivity(id: string) {
     return res.modifiedCount == 1 && res.matchedCount == 1;
 }
 
+export async function addParticipant(activityId: string[], userId: string) {
+    const user = await profiles.findOne({accountId: new ObjectId(userId)});
+    if (user) {
+        const userPreview: FriendPreview = {
+            id: new ObjectId(userId),
+            name: user.name
+        }
+
+        const res = await activities.updateMany(
+            {
+                _id: { $in: activityId.map(id => new ObjectId(id)) },   // Help from AI to merge into one call, instead of using loop
+                "participants.id": { $ne: userPreview.id },  // skip if already joined
+            },
+            { $push: { participants: userPreview } }
+        );
+        return res.modifiedCount;
+    }
+    return null;
+}
+
 export async function getProfile(id: string) {
     if (!ObjectId.isValid(id)) return null;
 
