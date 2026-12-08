@@ -7,8 +7,8 @@ export const client = new MongoClient(MONGODB_URI);
 attachDatabasePool(client);
 
 export const database = client.db('project2');  // we can change later
-const activities = database.collection('activities');
-const profiles = database.collection('profiles');
+const activities = database.collection<Activity>('activities');
+const profiles = database.collection<Profile>('profiles');
 
 type FriendPreview = {
     id: ObjectId,
@@ -17,7 +17,7 @@ type FriendPreview = {
 
 export type Profile = {
     name: string,
-    friends: FriendPreview[],
+    friends: ObjectId[],
     bio: string,
     interests: string[]
     image: File | null,     // profile picture I don't know what type yet
@@ -117,4 +117,72 @@ export async function createProfile(profile: Profile) {
 export async function editProfile(modifiedProfile: any, id: string) {
     const res = await profiles.updateOne({accountId: new ObjectId(id)}, {$set: modifiedProfile});
     return res.modifiedCount == 1 && res.matchedCount == 1;
+}
+
+export async function getFriends(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const profile = await profiles.findOne({accountId: oid});
+    if (!profile?.friends) return [];
+    const friendIds = limit == 0 ? profile.friends : profile.friends.slice(0, limit);
+    const friends = await profiles.find({accountId: {$in:friendIds}}).toArray();
+    return EJSON.serialize(friends);
+}
+
+export async function searchProfiles(searchInput: string, accountId: string) {
+    // profile search query, exclude the user's account and any accounts they're already friends with
+
+    const trimStr = searchInput.trim();
+    if (!trimStr) return [];
+    // if user inputs regex characters don't want that to alter the search
+    const escapedStr = trimStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // regex 'i' for case insensitive substring matching
+    const filter: Record<string, unknown> = {name: { $regex: escapedStr, $options: 'i' }};
+
+    if (accountId && ObjectId.isValid(accountId)) {
+        const oid = new ObjectId(accountId);
+        const userProfile = await profiles.findOne(
+            { accountId: oid },
+            { projection: { friends: 1 } }
+        );
+        filter.accountId = { $nin: [oid, ...(userProfile?.friends ?? [])]};
+    }
+
+    const result = await profiles.find(filter).toArray();
+    return EJSON.serialize(result);
+}
+
+export async function addfriend(userAccId: string, targetAccId: string) {
+    if (!ObjectId.isValid(userAccId) || !ObjectId.isValid(targetAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    const targetOID = new ObjectId(targetAccId);
+
+    // can't add self
+    if (userAccId == targetAccId) return false;
+
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $addToSet: { friends: targetOID } }
+    );
+
+    const profile = await profiles.findOne({accountId: userOID});
+    console.log("DB FRIENDS LIST: " + profile?.friends);
+    console.log(result.matchedCount);
+
+    return result.matchedCount === 1;
+}
+
+export async function removeFriend(userAccId: string, targetAccId: string) {
+    if (!ObjectId.isValid(userAccId) || !ObjectId.isValid(targetAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    const targetOID = new ObjectId(targetAccId);
+    
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $pull: { friends: targetOID } }
+    );
+
+    return result.matchedCount === 1;
 }
