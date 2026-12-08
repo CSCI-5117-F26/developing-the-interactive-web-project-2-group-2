@@ -19,7 +19,6 @@ export type Profile = {
     name: string,
     friends: ObjectId[],
     bio: string,
-    interests: string[]
     image: File | null,     // profile picture I don't know what type yet
     accountId: ObjectId     // unqiue id of user account 
 }
@@ -33,7 +32,8 @@ export type Activity = {
     participants: FriendPreview[],
     image: File | null,
     scheduled: boolean,
-    complete: boolean
+    complete: boolean,
+    creator: ObjectId
 }
 
 // Help from AI for escaping and bug fixes
@@ -114,7 +114,7 @@ export async function addParticipant(activityId: string[], userId: string) {
         const res = await activities.updateMany(
             {
                 _id: { $in: activityId.map(id => new ObjectId(id)) },   // Help from AI to merge into one call, instead of using loop
-                "participants.id": { $ne: userPreview.id },  // skip if already joined
+                "participants.id": { $ne: userPreview.id },             // skip if already joined
             },
             { $push: { participants: userPreview } }
         );
@@ -126,7 +126,7 @@ export async function addParticipant(activityId: string[], userId: string) {
 export async function getProfile(id: string) {
     if (!ObjectId.isValid(id)) return null;
 
-    const user = await profiles.findOne({_id: new ObjectId(id)});
+    const user = await profiles.findOne({accountId: new ObjectId(id)});
     return user ? EJSON.serialize(user) : null;
 }
 

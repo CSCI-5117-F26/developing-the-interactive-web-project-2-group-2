@@ -5,8 +5,9 @@
     import {resolve} from '$app/paths';
 
     let {data} = $props();
-    let {activity} = $derived(data);
+    let {activity, userId} = $derived(data);
     let availableFriends = $derived(data.availableFriends ?? []);
+
     let editFlag = $state(false);
     let dateString = $state('');
     if (activity.date != null) {
@@ -41,6 +42,16 @@
         participantsList = participantsList.filter((p) => p.id != id);
     }
 
+    // helper function to serach participants list for specific user
+    function searchParticipantsList(userId: string) {
+        for (const participant of participantsList) {
+            if (participant.id == userId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     async function deleteActivity() {
         const url = '/api/activity';
         const res = await fetch(url, {
@@ -69,11 +80,13 @@
     <div id='topRowButtons'>
         <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
         <div id='editDeleteButton'>
-            {#if editFlag == false}
-                <button onclick={()=>{editFlag = true}}>Edit</button>
-                <button onclick={deleteActivity}>Delete</button>
-            {:else}
-                <button onclick={()=>{editFlag = false}}>Cancel</button>
+            {#if userId == activity.creator.$oid}
+                {#if editFlag == false}
+                    <button onclick={()=>{editFlag = true}}>Edit</button>
+                    <button onclick={deleteActivity}>Delete</button>
+                {:else}
+                    <button onclick={()=>{editFlag = false}}>Cancel</button>
+                {/if}
             {/if}
         </div>
     </div>
@@ -83,10 +96,19 @@
             <p>Image here</p>
             <!-- TODO: add image here -->
             {#if activity.scheduled == false}
+                {#if userId == activity.creator.$oid}
                 <form method='POST' action='?/scheduled' use:enhance>
                     <input type="hidden" name='id' value={activity._id.$oid}>
                     <button>Schedule!</button>
                 </form>
+                {:else if !searchParticipantsList(String(userId))}
+                <form method='POST' action='?/join' use:enhance>
+                    <input type="hidden" name='id' value={activity._id.$oid}>
+                    
+                    <!-- TODO: check if request was already sent -->
+                    <button>Ask to Join!</button>
+                </form>
+                {/if}
             {/if}
         </div>
         <div>
@@ -142,7 +164,7 @@
                 <div id='details'>
                     <label>Date <input type="date" name='date' bind:value={dateString}/></label>
                     <label>Location <input type="text" name='location' bind:value={activity.location}/></label>
-                    <label>Size <input type="number" name='size' min=1 bind:value={activity.size}></label>
+                    <label>Size <input type="number" name='size' bind:value={activity.size}></label>
                 </div>
                 <label>Description <textarea name='description'>{activity.description}</textarea></label>
                 <button>Save</button>
