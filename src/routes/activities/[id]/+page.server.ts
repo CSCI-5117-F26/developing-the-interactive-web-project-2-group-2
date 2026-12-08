@@ -1,15 +1,18 @@
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import * as db from '#lib/server/mongodb.server.ts';
+import { auth } from '#lib/auth.ts';
 
-export const load: PageLoad = async ({parent, params}) => {
+export const load: PageServerLoad = async ({request, params}) => {
     // const {userId} = await parent();
+    const session = await auth.api.getSession({ headers: request.headers });
     const activity = await db.getActivity(params.id);
     if (activity == null) {
         error(404, 'Activity not found');
     }
-    return {activity};
+    const availableFriends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
+	return { activity, availableFriends };
 }
 
 export const actions = {
