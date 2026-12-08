@@ -6,10 +6,39 @@
 
     let {data} = $props();
     let {activity} = $derived(data);
+    let availableFriends = $derived(data.availableFriends ?? []);
     let editFlag = $state(false);
     let dateString = $state('');
     if (activity.date != null) {
         dateString = String(activity.date.$date).slice(0, 10);
+    }
+    let participantsList = $state<{ id: string; name: string }[]>([]);
+    let selectedFriendId = $state('');
+
+    function openEdit() {
+        dateString = activity?.date?.$date ? String(activity.date.$date).slice(0, 10) : '';
+        participantsList = (activity.participants ?? []).map((p: any) => ({
+            id: typeof p.id === 'string' ? p.id : p.id.$oid,
+            name: p.name
+        }));
+        selectedFriendId = '';
+        editFlag = true;
+    }
+
+    function addFriend() {
+        if (selectedFriendId == '') return;
+        const alreadyInList = participantsList.some((p) => p.id == selectedFriendId);
+        if (alreadyInList) return;
+
+        const friend = (availableFriends ?? []).find((f: any) => f.accountId.$oid == selectedFriendId);
+        if (friend) {
+            participantsList = [...participantsList, { id: friend.accountId.$oid, name: friend.name }];
+            selectedFriendId = '';
+        }
+    }
+
+    function removeFriend(id: string) {
+        participantsList = participantsList.filter((p) => p.id != id);
     }
 
     async function deleteActivity() {
@@ -90,7 +119,25 @@
             <div>
                 <h1><label>Title <input type="text" name='title' bind:value={activity.title}/></label></h1>
                 <div id='friendsList'>
-                    <label>Participants <input type="text" name='participants'/></label>
+                    <label>
+                        Participants
+                        <select bind:value={selectedFriendId}>
+                            <option value="">Add a friend</option>
+                            {#each availableFriends ?? [] as friend}
+                                <option value={friend.accountId.$oid}>{friend.name}</option>
+                            {/each}
+                        </select>
+                    </label>
+                    <button type="button" onclick={addFriend}>Add</button>
+
+                    <ul>
+                        {#each participantsList as participant}
+                            <li>
+                                {participant.name}
+                                <button type="button" onclick={() => removeFriend(participant.id)}>Remove</button>
+                            </li>
+                        {/each}
+                    </ul>
                 </div>
                 <div id='details'>
                     <label>Date <input type="date" name='date' bind:value={dateString}/></label>

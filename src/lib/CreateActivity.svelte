@@ -39,7 +39,7 @@
 			<label>
 				Participants
 				<select bind:value={selectedId}>
-					<option value="">Add friends</option>
+					<option value="">Add a friend</option>
 					{#each friends as friend}
 						<option value={friend.accountId.$oid}>{friend.name}</option>
 					{/each}
