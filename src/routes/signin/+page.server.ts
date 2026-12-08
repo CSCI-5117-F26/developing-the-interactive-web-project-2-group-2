@@ -44,7 +44,6 @@ export const actions = {
                     name: name,
                     friends: [],
                     bio: '',
-                    interests: [],
                     image: null,
                     accountId: new ObjectId(userId)
                 }

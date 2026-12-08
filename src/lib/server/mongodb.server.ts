@@ -19,7 +19,6 @@ export type Profile = {
     name: string,
     friends: ObjectId[],
     bio: string,
-    interests: string[]
     image: File | null,     // profile picture I don't know what type yet
     accountId: ObjectId     // unqiue id of user account 
 }
@@ -127,7 +126,7 @@ export async function addParticipant(activityId: string[], userId: string) {
 export async function getProfile(id: string) {
     if (!ObjectId.isValid(id)) return null;
 
-    const user = await profiles.findOne({_id: new ObjectId(id)});
+    const user = await profiles.findOne({accountId: new ObjectId(id)});
     return user ? EJSON.serialize(user) : null;
 }
 
