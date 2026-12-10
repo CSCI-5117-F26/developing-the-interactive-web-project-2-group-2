@@ -1,0 +1,27 @@
+<script lang="ts">
+	let { size = 64, src = undefined }: { size?: number; src?: string } = $props();
+</script>
+
+<div class="ProfilePic" style:--size="{size}px">
+	{#if src}
+		<img {src} alt="" />
+	{/if}
+</div>
+
+<style>
+	.ProfilePic {
+		flex-shrink: 0;
+		width: var(--size);
+		height: var(--size);
+		overflow: hidden;
+		background: var(--color-box);
+		border: var(--border);
+		border-radius: 50%;
+	}
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>
