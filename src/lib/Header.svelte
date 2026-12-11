@@ -2,12 +2,40 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { authClient } from '#lib/auth-client.ts';
+	import { VAPID_PUBLIC } from '$app/env/public';
+	import Modal from './Modal.svelte';
 
 	let { loggedIn = false }: { loggedIn?: boolean } = $props();
+	let showModal = $state(false);
 
 	async function signout() {
 		await authClient.signOut();
 		await goto(resolve('/signin'), { refreshAll: true });
+	}
+
+	async function enableNotifications() {
+		if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+			showModal = true;
+			return;
+		}
+
+		const permissions = await Notification.requestPermission();
+		if (permissions != "granted") {
+			showModal = true;
+			return;
+		};
+
+		const registration = await navigator.serviceWorker.ready;
+		const subscription = await registration.pushManager.subscribe({
+			userVisibleOnly: true,
+			applicationServerKey: VAPID_PUBLIC
+		});
+
+		await fetch('/api/notifications/subscribe', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({subscription: subscription})
+		});
 	}
 </script>
 
@@ -18,10 +46,15 @@
 		<a href={resolve('/friends')}>Friends</a>
 		<a href={resolve('/profile')}>Profile</a>
 		{#if loggedIn}
+			<button onclick={enableNotifications} id='notificationButton'>Notifications</button>
 			<button onclick={signout}>Logout</button>
 		{/if}
 	</nav>
 </header>
+
+<Modal bind:showModal>
+	<p>Push notifications are disabled or not supported by the browser</p>
+</Modal>
 
 <style>
 	header {

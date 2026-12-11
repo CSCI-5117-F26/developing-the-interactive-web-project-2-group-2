@@ -1,7 +1,5 @@
 import { auth } from '#lib/auth.ts';
-import { resolve } from '$app/paths';
 import { redirect } from '@sveltejs/kit';
-import * as db from '#lib/server/mongodb.server.ts';
 
 export const ssr = false;
 

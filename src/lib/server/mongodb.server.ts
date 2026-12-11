@@ -9,6 +9,7 @@ attachDatabasePool(client);
 export const database = client.db('project2');  // we can change later
 const activities = database.collection<Activity>('activities');
 const profiles = database.collection<Profile>('profiles');
+const subscriptions = database.collection('subscriptions');
 
 type FriendPreview = {
     id: ObjectId,
@@ -205,4 +206,18 @@ export async function removeFriend(userAccId: string, targetAccId: string) {
     );
 
     return result.matchedCount === 1;
+}
+
+export async function addSubscription(subscription: PushSubscription, userId: string) {
+    subscriptions.updateOne(
+        { endpoint: subscription.endpoint },
+        {
+			$set: {
+				userId: new ObjectId(userId),
+				subscription,
+				updatedAt: new Date()
+			}
+		},
+		{ upsert: true }
+    );
 }
