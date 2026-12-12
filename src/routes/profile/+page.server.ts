@@ -14,7 +14,6 @@ import { redirect } from "@sveltejs/kit";
         }    
 
         const profile = await db.getProfile(String(session.user.id));
-
         return {profile};
     };
 
@@ -43,5 +42,45 @@ export const actions: Actions = {
 		if (!updated) {
 			return fail(400, { message: "Failed to update profile" });
 		}
+    },
+
+    addBucketlist: async ({request, locals}) => {
+        const formData = await request.formData();
+        const bucketlistItem = String(formData.get("bucketlistInput") ?? '').trim();
+        const userAccId = String(locals.user.id ?? locals.user._id ?? '').trim();
+
+        if (!userAccId) {
+            return fail(400, { message: "Missing user account ID" });
+        }
+
+        if (!bucketlistItem) {
+            return fail(400, { message: "Empty bucketlist item" });
+        }
+        
+
+        const success = await db.addBucketlist(userAccId, bucketlistItem);
+        if (!success) {
+            return fail(400, { message: "Failed to add friend" });
+        }
+    },
+
+    removeBucketlist: async ({request, locals}) => {
+        const formData = await request.formData();
+        const bucketlistText = String(formData.get("bucketlistText") ?? '').trim();
+        const userAccId = String(locals.user.id ?? locals.user._id ?? '').trim();
+
+        if (!userAccId) {
+            return fail(400, { message: "Missing user account ID" });
+        }
+
+        if (!bucketlistText) {
+            return fail(400, { message: "Empty bucketlist item text" });
+        }
+
+        const success = await db.removeBucketlist(userAccId, bucketlistText);
+        if (!success) {
+            return fail(400, { message: "Failed to remove bucketlist item" });
+        }
     }
 };
+
