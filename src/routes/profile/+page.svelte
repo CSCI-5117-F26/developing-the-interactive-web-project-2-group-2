@@ -2,11 +2,9 @@
 	import ProfileForm from '#lib/ProfileForm.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+
+	let { data } = $props();
+	const profile = $derived(data.profile);
 </script>
 
-<section class="onboarding stack">
-	<ProfileForm />
-	<div>
-		<button onclick={() => goto(resolve('/onboarding/activities'))}>Skip</button>
-	</div>
-</section>
+<ProfileForm profile={profile}/>

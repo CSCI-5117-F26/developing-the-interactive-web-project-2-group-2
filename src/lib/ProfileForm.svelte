@@ -1,7 +1,9 @@
-<script>
-  import { enhance } from "$app/forms";
-  import ProfilePic from "./ProfilePic.svelte";
-
+<script lang="ts">
+    import { enhance } from "$app/forms";
+    import ProfilePic from "./ProfilePic.svelte";
+    let { profile, form } = $props();
+	let name = $state(profile?.name ?? "");
+	let bio = $state(profile?.bio ?? "");
 </script>
 <div>
     <form class="stack" method='POST' action='?/editProfile' enctype="multipart/form-data" use:enhance>
@@ -9,8 +11,8 @@
             <ProfilePic size={96}/>
             <label> Profile picture <input type="file" name="image"/></label>
         </div>
-        <label>Name <input type="text" name='name'></label>
-        <label>Bio <textarea name='bio'></textarea></label>
+        <label>Name<input type="text" name='name' value={name}></label>
+        <label>Bio<textarea name='bio' value={bio}></textarea></label>
         <button>Save</button>
     </form>
 </div>
