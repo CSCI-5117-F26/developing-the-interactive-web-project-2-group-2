@@ -18,6 +18,7 @@ type FriendPreview = {
 export type Profile = {
     name: string,
     friends: ObjectId[],
+    bucketlist: string[],
     bio: string,
     image: File | null,     // profile picture I don't know what type yet
     accountId: ObjectId     // unqiue id of user account 
