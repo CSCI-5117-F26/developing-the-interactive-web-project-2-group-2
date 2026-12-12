@@ -18,6 +18,7 @@ type FriendPreview = {
 export type Profile = {
     name: string,
     friends: ObjectId[],
+    bucketlist: string[],
     bio: string,
     image: File | null,     // profile picture I don't know what type yet
     accountId: ObjectId     // unqiue id of user account 
@@ -186,10 +187,6 @@ export async function addfriend(userAccId: string, targetAccId: string) {
         { $addToSet: { friends: targetOID } }
     );
 
-    const profile = await profiles.findOne({accountId: userOID});
-    console.log("DB FRIENDS LIST: " + profile?.friends);
-    console.log(result.matchedCount);
-
     return result.matchedCount === 1;
 }
 
@@ -202,6 +199,40 @@ export async function removeFriend(userAccId: string, targetAccId: string) {
     const result = await profiles.updateOne(
         { accountId: userOID },
         { $pull: { friends: targetOID } }
+    );
+
+    return result.matchedCount === 1;
+}
+
+export async function getBucketlist(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const profile = await profiles.findOne({accountId: oid});
+    if (!profile?.bucketlist) return [];
+    const bucketlist = limit == 0 ? profile.bucketlist : profile.bucketlist.slice(0, limit);
+    return EJSON.serialize(bucketlist);
+}
+
+export async function addBucketlist(userAccId: string, bucketlistItem: string) {
+    if (!ObjectId.isValid(userAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $addToSet: { bucketlist: bucketlistItem } }
+    );
+
+    return result.matchedCount === 1;
+}
+
+export async function removeBucketlist(userAccId: string, bucketlistItem: string) {
+    if (!ObjectId.isValid(userAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $pull: { bucketlist: bucketlistItem } }
     );
 
     return result.matchedCount === 1;
