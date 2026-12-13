@@ -209,8 +209,8 @@ export async function removeFriend(userAccId: string, targetAccId: string) {
 }
 
 export async function addSubscription(subscription: PushSubscription, userId: string) {
-    subscriptions.updateOne(
-        { endpoint: subscription.endpoint },
+    await subscriptions.updateOne(
+        { endpoint: subscription.endpoint, userId: new ObjectId(userId) },
         {
 			$set: {
 				userId: new ObjectId(userId),
@@ -220,4 +220,21 @@ export async function addSubscription(subscription: PushSubscription, userId: st
 		},
 		{ upsert: true }
     );
+}
+
+export async function getSubscriptions(userId: string) {
+    if (!ObjectId.isValid(userId)) {
+        return false;
+    }
+
+    const subscriptionList = await subscriptions.find({userId: new ObjectId(userId)}).toArray();
+    return EJSON.serialize(subscriptionList);
+}
+
+export async function deleteSubscription(userId: string) {
+    if (!ObjectId.isValid(userId)) {
+        return false;
+    }
+
+    await subscriptions.deleteOne({userId: new ObjectId(userId)});
 }
