@@ -34,14 +34,16 @@ export async function POST({request}) {
 
     const message = `${profile.name} requested to join activity ${activity.title}`;
     const payload = JSON.stringify({
-        message: message
+        title: "New Notification",
+        body: message
     })
 
     const subscriptionList = await db.getSubscriptions(notify);
     for (const subscription of subscriptionList) {
         try {
-            await webpush.sendNotification(subscription, payload);
+            await webpush.sendNotification(subscription.subscription, payload);
         } catch (err: any) {
+            console.error('push failed', err.statusCode, err.body ?? err.message);
             if (err.statusCode === 410 || err.statusCode === 404) {
                 await db.deleteSubscription(subscription._id.$oid);
             }

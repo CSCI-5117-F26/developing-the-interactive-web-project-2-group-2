@@ -1,17 +1,19 @@
 import { self } from '$app/service-worker';
 
-self.addEventListener('push', (event) => {
-    const data = event.data?.json() ?? {
-        title: 'New Notification',
-        body: 'You have an update.',
-        url: '/'
-    };
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+
+self.addEventListener("push", (event) => {
+    if (!(self.Notification && self.Notification.permission === "granted")) {
+        return;
+    }
+
+    const text = event.data.json() // a lot more options here if you send json
+    console.log(text);
 
     event.waitUntil(
-        self.registration.showNotification(data.title, {
-            body: data.body,
-            icon: '/icon-192.png', // Add a square PNG in your static/ folder
-            data: { url: data.url }
+        self.registration.showNotification(text.title, {
+            body: text.body,
         })
     );
 });
