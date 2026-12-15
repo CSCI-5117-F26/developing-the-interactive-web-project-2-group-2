@@ -16,8 +16,10 @@
 <nav class="navbar" role="navigation" aria-label="main navigation">
 	<div class="navbar-brand">
 		<a id="logo" href={loggedIn ? resolve('/dashboard') : resolve('/')}>
-			<img src={favicon} alt="Charms logo" />
-			<span class="navbar-item">Charms</span>
+			<figure class="image is-64x64">
+				<img src={favicon} alt="Charms logo" />
+				<span class="navbar-item">Charms</span>
+			</figure>
 		</a>
 	</div>
 	<div class="navbar-menu">
