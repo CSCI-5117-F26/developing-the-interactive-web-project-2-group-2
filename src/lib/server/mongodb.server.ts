@@ -239,18 +239,17 @@ export async function removeBucketlist(userAccId: string, bucketlistItem: string
     return result.matchedCount === 1;
 }
 export async function addSubscription(subscription: PushSubscription, userId: string) {
-    await subscriptions.insertOne({endpoint: subscription, userId: new ObjectId(userId)});
-    // await subscriptions.updateOne(
-    //     { endpoint: subscription.endpoint, userId: new ObjectId(userId) },
-    //     {
-	// 		$set: {
-	// 			userId: new ObjectId(userId),
-	// 			subscription,
-	// 			updatedAt: new Date()
-	// 		}
-	// 	},
-	// 	{ upsert: true }
-    // );
+    await subscriptions.updateOne(
+        { endpoint: subscription.endpoint, userId: new ObjectId(userId) },
+        {
+			$set: {
+				userId: new ObjectId(userId),
+				subscription,
+				updatedAt: new Date()
+			}
+		},
+		{ upsert: true }
+    );
 }
 
 export async function getSubscriptions(userId: string) {
