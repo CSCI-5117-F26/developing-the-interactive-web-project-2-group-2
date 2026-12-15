@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { authClient } from '#lib/auth-client.ts';
+	import favicon from '#lib/assets/favicon.svg';
 	import { VAPID_PUBLIC } from '$app/env/public';
 	import Modal from './Modal.svelte';
 
@@ -40,7 +41,10 @@
 </script>
 
 <header>
-	<a class="logo" href={loggedIn ? resolve('/dashboard') : resolve('/')}>Logo</a>
+	<a class="logo" href={loggedIn ? resolve('/dashboard') : resolve('/')}>
+		<img src={favicon} alt="Charms logo" />
+		<span>Charms</span>
+	</a>
 	<nav>
 		<a href={resolve('/dashboard')}>Dashboard</a>
 		<a href={resolve('/friends')}>Friends</a>
