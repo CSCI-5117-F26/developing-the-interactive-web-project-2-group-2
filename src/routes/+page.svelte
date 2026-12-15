@@ -1,11 +1,13 @@
 <script lang='ts'>
     import { goto } from "$app/navigation";
     import { resolve } from "$app/paths";
+	import favicon from '#lib/assets/favicon.svg';
 </script>
 
 <div class='landing'>
     <div class='splash'> 
-        <p>Image/Logo here</p>
+        <img src={favicon} alt="Charms logo" />
+		<h1>Charms</h1>
     </div>
     
     <button class="button" onclick={()=>{goto(resolve('/signin'))}}>Try it Now!</button>
