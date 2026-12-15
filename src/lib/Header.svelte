@@ -14,16 +14,16 @@
 	}
 
 	async function enableNotifications() {
-		if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-			showModal = true;
-			return;
-		}
+		// if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+		// 	showModal = true;
+		// 	return;
+		// }
 
-		const permissions = await Notification.requestPermission();
-		if (permissions != "granted") {
-			showModal = true;
-			return;
-		};
+		// const permissions = await Notification.requestPermission();
+		// if (permissions != "granted") {
+		// 	showModal = true;
+		// 	return;
+		// };
 
 		const registration = await navigator.serviceWorker.ready;
 		const subscription = await registration.pushManager.subscribe({

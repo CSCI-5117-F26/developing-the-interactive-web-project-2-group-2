@@ -209,17 +209,18 @@ export async function removeFriend(userAccId: string, targetAccId: string) {
 }
 
 export async function addSubscription(subscription: PushSubscription, userId: string) {
-    await subscriptions.updateOne(
-        { endpoint: subscription.endpoint, userId: new ObjectId(userId) },
-        {
-			$set: {
-				userId: new ObjectId(userId),
-				subscription,
-				updatedAt: new Date()
-			}
-		},
-		{ upsert: true }
-    );
+    await subscriptions.insertOne({endpoint: subscription, userId: new ObjectId(userId)});
+    // await subscriptions.updateOne(
+    //     { endpoint: subscription.endpoint, userId: new ObjectId(userId) },
+    //     {
+	// 		$set: {
+	// 			userId: new ObjectId(userId),
+	// 			subscription,
+	// 			updatedAt: new Date()
+	// 		}
+	// 	},
+	// 	{ upsert: true }
+    // );
 }
 
 export async function getSubscriptions(userId: string) {
