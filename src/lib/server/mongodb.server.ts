@@ -252,12 +252,19 @@ export async function addSubscription(subscription: PushSubscription, userId: st
     );
 }
 
+// Retrieves subscriptions from one user
 export async function getSubscriptions(userId: string) {
     if (!ObjectId.isValid(userId)) {
         return false;
     }
 
     const subscriptionList = await subscriptions.find({userId: new ObjectId(userId)}).toArray();
+    return EJSON.serialize(subscriptionList);
+}
+
+// Retrieves subscriptions from multiple users
+export async function getManySubscriptions(ids: ObjectId[]) {
+    const subscriptionList = await subscriptions.find({userId: {$in: ids}}).toArray();
     return EJSON.serialize(subscriptionList);
 }
 
