@@ -8,7 +8,7 @@
         <p>Image/Logo here</p>
     </div>
     
-    <button onclick={()=>{goto(resolve('/signin'))}}>Try it Now!</button>
+    <button class="button" onclick={()=>{goto(resolve('/signin'))}}>Try it Now!</button>
 </div>
 
 <style>

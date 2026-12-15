@@ -3,24 +3,24 @@
     let signUpFlag = $state(false);
 </script>
 
-<div class='auth'>
+<div class="card" id='auth'>
     {#if signUpFlag == false}
-        <h1>Login</h1>
+        <h1 class="title">Login</h1>
         <form class="stack" method='POST' action='?/login' use:enhance>
             <label>Email <input type="email" name='email' required></label>
             <label>Password<input type="password" name='password' required></label>
-            <button>Login</button>
+            <button class="button">Login</button>
         </form>
-        <button onclick={()=>{signUpFlag = true}}>Signup</button>
+        <button class="button" onclick={()=>{signUpFlag = true}}>Signup</button>
     {:else}
-        <h1>Sign Up</h1>
+        <h1 class="title" >Sign Up</h1>
         <form class="stack" method='POST' action='?/signup' use:enhance>
             <label>Name <input type="text" name='name' required></label>
             <label>Email <input type="email" name='email' required></label>
             <label>Password<input type="password" name='password' required></label>
-            <button>Sign up</button>
+            <button class="button">Sign up</button>
         </form>
-        <button onclick={()=>{signUpFlag = false}}>Login</button>
+        <button class="button" onclick={()=>{signUpFlag = false}}>Login</button>
     {/if}
 </div>
 
