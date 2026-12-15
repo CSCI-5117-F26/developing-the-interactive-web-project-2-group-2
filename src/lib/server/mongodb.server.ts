@@ -9,6 +9,7 @@ attachDatabasePool(client);
 export const database = client.db('project2');  // we can change later
 const activities = database.collection<Activity>('activities');
 const profiles = database.collection<Profile>('profiles');
+const subscriptions = database.collection('subscriptions');
 
 type FriendPreview = {
     id: ObjectId,
@@ -236,4 +237,35 @@ export async function removeBucketlist(userAccId: string, bucketlistItem: string
     );
 
     return result.matchedCount === 1;
+}
+export async function addSubscription(subscription: PushSubscription, userId: string) {
+    await subscriptions.insertOne({endpoint: subscription, userId: new ObjectId(userId)});
+    // await subscriptions.updateOne(
+    //     { endpoint: subscription.endpoint, userId: new ObjectId(userId) },
+    //     {
+	// 		$set: {
+	// 			userId: new ObjectId(userId),
+	// 			subscription,
+	// 			updatedAt: new Date()
+	// 		}
+	// 	},
+	// 	{ upsert: true }
+    // );
+}
+
+export async function getSubscriptions(userId: string) {
+    if (!ObjectId.isValid(userId)) {
+        return false;
+    }
+
+    const subscriptionList = await subscriptions.find({userId: new ObjectId(userId)}).toArray();
+    return EJSON.serialize(subscriptionList);
+}
+
+export async function deleteSubscription(userId: string) {
+    if (!ObjectId.isValid(userId)) {
+        return false;
+    }
+
+    await subscriptions.deleteOne({userId: new ObjectId(userId)});
 }

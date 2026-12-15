@@ -27,6 +27,7 @@
 	"dependencies": {
 		"@vercel/functions": "^3.11.4",
 		"better-auth": "^1.7.29",
-		"mongodb": "^7.9.1"
+		"mongodb": "^7.9.1",
+		"web-push": "^4.0.0"
 	}
 }
