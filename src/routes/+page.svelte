@@ -4,31 +4,28 @@
 	import favicon from '#lib/assets/favicon.svg';
 </script>
 
-<div class='landing'>
-    <div class='splash'> 
-        <img src={favicon} alt="Charms logo" />
-		<h1>Charms</h1>
-    </div>
+<div class="card" id='landing'>
+	<h1 class="title">Charms</h1>
+	<div class="card-image">
+		<figure class="image">
+			<img src={favicon} alt="Charms logo" />
+		</figure>
+	</div>
     
     <button class="button" onclick={()=>{goto(resolve('/signin'))}}>Try it Now!</button>
 </div>
 
 <style>
-    .landing {
+    #landing {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: var(--big-gap);
 		padding-top: 4rem;
-	}
-
-	.splash {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 20rem;
-        height: 10rem;
-		background: var(--color-box);
+		box-sizing: border-box;
+		max-width: 380px;
+		margin: 2rem auto 0;
+		padding: 2rem;
 		border: var(--border);
 	}
 </style>

@@ -40,7 +40,7 @@
 
 
 <style>
-	.logo {
+	#logo {
 		font-weight: bold;
 	}
 
