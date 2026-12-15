@@ -40,26 +40,6 @@
 	}
 </script>
 
-<header>
-	<a class="logo" href={loggedIn ? resolve('/dashboard') : resolve('/')}>
-		<img src={favicon} alt="Charms logo" />
-		<span>Charms</span>
-	</a>
-	<nav>
-		<a href={resolve('/dashboard')}>Dashboard</a>
-		<a href={resolve('/friends')}>Friends</a>
-		<a href={resolve('/profile')}>Profile</a>
-		{#if loggedIn}
-			<button onclick={enableNotifications} id='notificationButton'>Notifications</button>
-			<button onclick={signout}>Logout</button>
-		{/if}
-	</nav>
-</header>
-
-<Modal bind:showModal>
-	<p>Push notifications are disabled or not supported by the browser</p>
-</Modal>
-
 <nav class="navbar" role="navigation" aria-label="main navigation">
 	<div class="navbar-brand">
 		<a id="logo" href={loggedIn ? resolve('/dashboard') : resolve('/')}>
@@ -79,12 +59,16 @@
 	<div class="navbar-end">
 		<div class="navbar-item">
 			{#if loggedIn}
+				<button class="button" onclick={enableNotifications} id='notificationButton'>Notifications</button>
 				<button class="button is-primary" onclick={signout}>Logout</button>
 			{/if}
 		</div>
 	</div>
 </nav>
 
+<Modal bind:showModal>
+	<p>Push notifications are disabled or not supported by the browser</p>
+</Modal>
 
 <style>
 	#logo {

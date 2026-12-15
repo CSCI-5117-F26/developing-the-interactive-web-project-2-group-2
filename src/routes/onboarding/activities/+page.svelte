@@ -8,8 +8,8 @@
 </script>
 
 <section class="interests stack">
-	<SelectingForm activities={activities}/> <!-- there aren't any activities rn so this should just look like the header + buttons -->
+	<OnboardingActivities activities={activities}/> <!-- there aren't any activities rn so this should just look like the header + buttons -->
 	<div>
-		<button onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
+		<button class="button" onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
 	</div>
 </section>
