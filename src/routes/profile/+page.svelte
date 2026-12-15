@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ProfileForm from '#lib/ProfileForm.svelte';
     import {enhance} from "$app/forms";
+    import { resolve } from "$app/paths";
 
 	let { data } = $props();
 	const profile = $derived(data.profile);
@@ -23,7 +24,7 @@
             <!-- slice() for shallow copy, reverse() to show recent elements higher -->
             {#each profile.bucketlist.slice().reverse() as item}
                 <li>
-                    <p>{item}</p>
+                    <a href={resolve('/activities/create/[title]', {title: item})}>{item}</a>
                     <form method='post' action='?/removeBucketlist' use:enhance>
                         <input type='hidden' name='bucketlistText' value={item}/>
                         <button type='submit'>Remove</button>
