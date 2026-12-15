@@ -5,10 +5,10 @@
     let friend = $derived(props.friend);
     // needed error checking for if the participant doesnt have a profile (testing only)
     let friendId = $derived(
-        friend?.id?.$oid ??
-        (typeof friend?.id === 'string' ? friend.id : '') ??
-        friend?._id?.$oid ??
-        ''
+        friend?.id?.$oid ||
+        (typeof friend?.id === 'string' ? friend.id : '') ||
+        (friend?._id?.$oid ??
+        '')
     );
 </script>
 

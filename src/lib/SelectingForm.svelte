@@ -1,13 +1,46 @@
 <script lang='ts'>
-  import { goto } from "$app/navigation";
-  import { resolve } from "$app/paths";
+    import { enhance } from "$app/forms";
+    import { goto } from "$app/navigation";
+    import { resolve } from "$app/paths";
 
     let props = $props();
-    let list = $derived(props.list);
-    let ishobby = $derived(props.ishobby);
+    let activities = $derived(props.activities);
 </script>
 
 <div>
-    <p>Select from list of activities</p>
-    <button onclick={()=>{goto(resolve('/onboarding/create'))}}>Save</button>
+    <p>Choose some activities</p>
+    <form method='POST' action='?/addActivities' use:enhance>
+        {#each activities as activity}
+        <div class='input'>
+            <div class='container'>
+                <input type='checkbox' name='checkboxes' value={activity._id.$oid} class='checkboxes'/>
+                <div class='activity'>
+                    <h1>{activity.title}</h1>
+                    {#if activity.date != null}
+                        <p>{activity.date.$date}</p>
+                    {/if}
+                    {#if activity.location != ''}
+                        <p>{activity.location}</p>
+                    {/if}
+                </div>
+            </div>
+        </div>
+        {/each}
+        <button onclick={()=>{goto(resolve('/onboarding/create'))}}>Save</button>
+    </form>
 </div>
+
+<style>
+    .activity {
+        background-color: lightgray;
+    }
+
+    .input, .container  {
+        display: flex;
+        padding: 0.5em;
+    }
+
+    .checkboxes {
+        max-width: 1em;
+    }
+</style>

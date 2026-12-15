@@ -1,16 +1,22 @@
 import * as db from '#lib/server/mongodb.server.js';
-import type { Actions } from './$types';
+import { ObjectId } from 'mongodb';
+import type { Actions, PageServerLoad } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
 
+export const load: PageServerLoad = async ({ request }) => {
+    const session = await auth.api.getSession({ headers: request.headers });
+    const friends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
+    return { friends };
+};
+
 export const actions = {
-    create: async({request}) => {       // TODO: change to using api endpoint instead of form action to reduce duplicated code
+    create: async({request}) => {
         const session = await auth.api.getSession({ headers: request.headers });
         const formData = await request.formData();
         const title = String(formData.get('title') ?? '').trim();
-        const description = String(formData.get('description') ?? '').trim();
 
-        if (title == '' || description == '') {
+        if (title == '') {
             return fail(400, 'Bad Input');
         }
 
@@ -19,6 +25,7 @@ export const actions = {
             date = new Date(formData.get('date'));
         }
 
+        const description = String(formData.get('description') ?? '').trim();
         const location = String(formData.get('location') ?? '').trim();
         const size = Number(formData.get('size'));
 
@@ -28,8 +35,7 @@ export const actions = {
         }]
         
         const image = formData.get('image');
-        // console.log(image);
-        // TODO: get image and lsit of participants
+        // TODO: get image
 
         const activity = {
             title: title,
@@ -40,7 +46,8 @@ export const actions = {
             participants: [],
             image: null,
             scheduled: false,
-            complete: false
+            complete: false,
+            creator: new ObjectId(session?.user.id)
         }
         await db.createActivity(activity, participants);
         redirect(303, '/onboarding/friends');

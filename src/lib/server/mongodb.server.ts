@@ -18,8 +18,8 @@ type FriendPreview = {
 export type Profile = {
     name: string,
     friends: ObjectId[],
+    bucketlist: string[],
     bio: string,
-    interests: string[]
     image: File | null,     // profile picture I don't know what type yet
     accountId: ObjectId     // unqiue id of user account 
 }
@@ -33,7 +33,8 @@ export type Activity = {
     participants: FriendPreview[],
     image: File | null,
     scheduled: boolean,
-    complete: boolean
+    complete: boolean,
+    creator: ObjectId
 }
 
 // Help from AI for escaping and bug fixes
@@ -103,10 +104,30 @@ export async function scheduleActivity(id: string) {
     return res.modifiedCount == 1 && res.matchedCount == 1;
 }
 
+export async function addParticipant(activityId: string[], userId: string) {
+    const user = await profiles.findOne({accountId: new ObjectId(userId)});
+    if (user) {
+        const userPreview: FriendPreview = {
+            id: new ObjectId(userId),
+            name: user.name
+        }
+
+        const res = await activities.updateMany(
+            {
+                _id: { $in: activityId.map(id => new ObjectId(id)) },   // Help from AI to merge into one call, instead of using loop
+                "participants.id": { $ne: userPreview.id },             // skip if already joined
+            },
+            { $push: { participants: userPreview } }
+        );
+        return res.modifiedCount;
+    }
+    return null;
+}
+
 export async function getProfile(id: string) {
     if (!ObjectId.isValid(id)) return null;
 
-    const user = await profiles.findOne({_id: new ObjectId(id)});
+    const user = await profiles.findOne({accountId: new ObjectId(id)});
     return user ? EJSON.serialize(user) : null;
 }
 
@@ -166,10 +187,6 @@ export async function addfriend(userAccId: string, targetAccId: string) {
         { $addToSet: { friends: targetOID } }
     );
 
-    const profile = await profiles.findOne({accountId: userOID});
-    console.log("DB FRIENDS LIST: " + profile?.friends);
-    console.log(result.matchedCount);
-
     return result.matchedCount === 1;
 }
 
@@ -182,6 +199,40 @@ export async function removeFriend(userAccId: string, targetAccId: string) {
     const result = await profiles.updateOne(
         { accountId: userOID },
         { $pull: { friends: targetOID } }
+    );
+
+    return result.matchedCount === 1;
+}
+
+export async function getBucketlist(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const profile = await profiles.findOne({accountId: oid});
+    if (!profile?.bucketlist) return [];
+    const bucketlist = limit == 0 ? profile.bucketlist : profile.bucketlist.slice(0, limit);
+    return EJSON.serialize(bucketlist);
+}
+
+export async function addBucketlist(userAccId: string, bucketlistItem: string) {
+    if (!ObjectId.isValid(userAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $addToSet: { bucketlist: bucketlistItem } }
+    );
+
+    return result.matchedCount === 1;
+}
+
+export async function removeBucketlist(userAccId: string, bucketlistItem: string) {
+    if (!ObjectId.isValid(userAccId)) return false;
+
+    const userOID = new ObjectId(userAccId);
+    
+    const result = await profiles.updateOne(
+        { accountId: userOID },
+        { $pull: { bucketlist: bucketlistItem } }
     );
 
     return result.matchedCount === 1;
