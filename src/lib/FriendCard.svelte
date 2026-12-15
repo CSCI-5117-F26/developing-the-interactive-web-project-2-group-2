@@ -7,7 +7,7 @@
     let friendId = $derived(
         friend?.id?.$oid ||
         (typeof friend?.id === 'string' ? friend.id : '') ||
-        (friend?._id?.$oid ??
+        (friend?.accountId?.$oid ??
         '')
     );
 </script>
