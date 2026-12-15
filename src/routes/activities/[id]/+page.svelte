@@ -15,6 +15,7 @@
     }
     let participantsList = $state<{ id: string; name: string }[]>([]);
     let selectedFriendId = $state('');
+    let requestSent = $state(false);
 
     function openEdit() {
         dateString = activity?.date?.$date ? String(activity.date.$date).slice(0, 10) : '';
@@ -74,6 +75,22 @@
             }
         };
     }
+
+    async function join() {
+        const url = '/api/notifications/join';
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                activityId: activity._id.$oid,
+                notify: activity.creator.$oid
+            })
+        });
+
+        if (res.ok) {
+            requestSent = true;
+        }
+    }
 </script>
 
 <div id='activityPage'>
@@ -101,13 +118,12 @@
                     <input type="hidden" name='id' value={activity._id.$oid}>
                     <button>Schedule!</button>
                 </form>
-                {:else if !searchParticipantsList(String(userId))}
-                <form method='POST' action='?/join' use:enhance>
+                {:else if !searchParticipantsList(String(userId)) && !requestSent}
+                <button onclick={join}>Ask to Join!</button>
+                <!-- <form method='POST' action='?/join' use:enhance>
                     <input type="hidden" name='id' value={activity._id.$oid}>
-                    
-                    <!-- TODO: check if request was already sent -->
                     <button>Ask to Join!</button>
-                </form>
+                </form> -->
                 {/if}
             {/if}
         </div>

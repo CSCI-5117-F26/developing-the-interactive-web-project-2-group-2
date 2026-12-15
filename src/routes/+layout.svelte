@@ -3,6 +3,14 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import Header from '#lib/Header.svelte';
 	import type { LayoutProps } from './$types';
+	import { afterNavigate } from '$app/navigation';
+
+	afterNavigate(async () => {
+		if ('serviceWorker' in navigator) {
+			const registration = await navigator.serviceWorker.getRegistration();
+			await registration?.update();
+		}
+	});
 
 	let { children, data }: LayoutProps = $props();
 </script>
