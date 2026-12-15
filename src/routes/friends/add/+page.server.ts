@@ -29,8 +29,7 @@ export const actions = {
             return fail(400, { message: "Missing target account ID" });
         }
 		
-
-		const success = await db.addfriend(userAccId, targetAccId);
+		const success = await db.addFriend(userAccId, targetAccId);
 		if (!success) {
             return fail(400, { message: "Failed to add friend" });
         }

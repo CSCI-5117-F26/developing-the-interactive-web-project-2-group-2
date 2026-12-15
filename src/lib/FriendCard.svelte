@@ -2,14 +2,22 @@
     import {resolve} from '$app/paths';
 
     let props = $props();
-    let friend = $derived(props.friend);
-    // needed error checking for if the participant doesnt have a profile (testing only)
-    let friendId = $derived(
-        friend?.id?.$oid ||
-        (typeof friend?.id === 'string' ? friend.id : '') ||
-        (friend?._id?.$oid ??
-        '')
-    );
+	let friend = $derived(props.friend);
+
+	function extractId(val: unknown): string {
+		if (!val) return '';
+		if (typeof val === 'string') return val;
+		if (typeof val === 'object' && '$oid' in val && typeof val.$oid === 'string') {
+			return val.$oid;
+		}
+		return '';
+	}
+
+	let friendId = $derived(
+		extractId(friend?.accountId) ||
+		extractId(friend?.id) ||
+		extractId(friend?._id)
+	);
 </script>
 
 <div id='friendCard'>

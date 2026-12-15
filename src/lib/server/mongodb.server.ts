@@ -126,7 +126,6 @@ export async function addParticipant(activityId: string[], userId: string) {
 
 export async function getProfile(id: string) {
     if (!ObjectId.isValid(id)) return null;
-
     const user = await profiles.findOne({accountId: new ObjectId(id)});
     return user ? EJSON.serialize(user) : null;
 }
@@ -173,7 +172,7 @@ export async function searchProfiles(searchInput: string, accountId: string) {
     return EJSON.serialize(result);
 }
 
-export async function addfriend(userAccId: string, targetAccId: string) {
+export async function addFriend(userAccId: string, targetAccId: string) {
     if (!ObjectId.isValid(userAccId) || !ObjectId.isValid(targetAccId)) return false;
 
     const userOID = new ObjectId(userAccId);

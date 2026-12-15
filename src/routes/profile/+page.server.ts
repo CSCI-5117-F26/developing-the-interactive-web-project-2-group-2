@@ -12,7 +12,7 @@ import { redirect } from "@sveltejs/kit";
         if (!session) {
             return fail(400, "Unauthorized");
         }    
-
+        
         const profile = await db.getProfile(String(session.user.id));
         return {profile};
     };
