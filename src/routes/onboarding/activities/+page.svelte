@@ -1,4 +1,5 @@
 <script lang="ts">
+	import OnboardingActivities from '#lib/OnboardingActivities.svelte';
 	import SelectingForm from '#lib/SelectingForm.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -8,8 +9,12 @@
 </script>
 
 <section class="interests stack">
-	<OnboardingActivities activities={activities}/> <!-- there aren't any activities rn so this should just look like the header + buttons -->
+	{#if activities}
+		<OnboardingActivities activities={activities}/> <!-- there aren't any activities rn so this should just look like the header + buttons -->
+	{:else}
+		<SelectingForm activities={activities} />
+	{/if}
 	<div>
-		<button class="button" onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
+		<button class="button is-primary" onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
 	</div>
 </section>
