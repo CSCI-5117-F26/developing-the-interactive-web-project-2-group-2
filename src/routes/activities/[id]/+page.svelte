@@ -120,10 +120,6 @@
                 </form>
                 {:else if !searchParticipantsList(String(userId)) && !requestSent}
                 <button onclick={join}>Ask to Join!</button>
-                <!-- <form method='POST' action='?/join' use:enhance>
-                    <input type="hidden" name='id' value={activity._id.$oid}>
-                    <button>Ask to Join!</button>
-                </form> -->
                 {/if}
             {/if}
         </div>
