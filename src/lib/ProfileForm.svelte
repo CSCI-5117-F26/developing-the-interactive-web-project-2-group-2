@@ -27,7 +27,7 @@
                 </label>
             </div>
         </div>
-        <label class="label">Name<input class="textarea" type="text" rows="1" name='name' bind:value={name}></label>
+        <label class="label">Name<input class="input" type="text" rows="1" name='name' bind:value={name}></label>
         <label class="label">Bio<textarea class="textarea" name='bio' bind:value={bio}></textarea></label>
         <button class="button">Save</button>
     </form>
