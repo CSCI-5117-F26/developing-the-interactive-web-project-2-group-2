@@ -1,32 +1,73 @@
-<script lang='ts'>
-    import {enhance} from "$app/forms";
-    // The type is just to make typescript happy since it doesn't know this component has a form in it
-    let {form}: { form?: Record<string, any> | null } = $props();
-    let search = $state('');
+<script lang="ts">
+	import { enhance } from '$app/forms';
+
+	let { form }: { form?: Record<string, any> | null } = $props();
+
+	let search = $state('');
+	let addedFriends = $state<{ id: string; name: string }[]>([]);
+
+	function getAccountId(profile: any) {
+		return profile.accountId?.$oid ?? profile.accountId;
+	}
+
+	function markAdded(profile: any) {
+		const id = getAccountId(profile);
+		if (!id || addedFriends.some((f) => f.id == id)) return;
+		addedFriends = [...addedFriends, { id, name: profile.name }];
+	}
 </script>
 
-<h1>Add New Friend</h1>
-<form method='post' action='?/search' use:enhance>
-    <div id='search'>
-        <input type='text' name='search' placeholder='search' bind:value={search}>
-        <button type="submit">Search</button>
-    </div>
-</form>
+<div class="add-friends stack">
+	<h1>Add New Friends</h1>
 
-{#if form?.results}
-    {#if form.results.length > 0}
-        <ul>
-            {#each form.results as profile}
-                <li>
-                    <p>{profile.name}</p>
-                    <form method='post' action='?/addFriend' use:enhance>
-                        <input type='hidden' name='targetAccId' value={profile.accountId.$oid}/>
-                        <button type='submit'>Add</button>
-                    </form>
-                </li>
-            {/each}
-        </ul>
-    {:else}
-        <p>No profiles found</p>
-    {/if}
-{/if}
+	<form method="post" action="?/search" use:enhance>
+		<label class="label">
+			Search
+			<input class="input" type="text" name="search" placeholder="search" bind:value={search} />
+		</label>
+		<button class="button" type="submit">Search</button>
+	</form>
+
+	{#if form?.error}
+		<p>{form.error}</p>
+	{/if}
+
+	{#if form?.results}
+		{#if form.results.length > 0}
+			<ul>
+				{#each form.results as profile}
+					{@const id = getAccountId(profile)}
+					{@const alreadyAdded = addedFriends.some((f) => f.id == id)}
+					<li>
+						<span>{profile.name}</span>
+						<form method="post" action="?/addFriend" use:enhance>
+							<input class="input" type="hidden" name="targetAccId" value={id} />
+							<button
+								class="button"
+								type="submit"
+								disabled={alreadyAdded}
+								onclick={() => markAdded(profile)}
+							>
+								{alreadyAdded ? 'Added' : 'Add'}
+							</button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p>No profiles found</p>
+		{/if}
+	{/if}
+
+	{#if addedFriends.length > 0}
+		<div>
+			<h1 class="label">Added Friends</h1>
+			<ul>
+				{#each addedFriends as friend}
+					<li> - {friend.name}</li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
+</div>
+
