@@ -1,7 +1,7 @@
 <script lang='ts'>
     import {enhance} from "$app/forms";
 
-    let { friends = [] } = $props();
+    let { friends = [], defaultTitle = "" } = $props();
 
 	let participantsList = $state<{ id: string; name: string }[]>([]);
 	let selectedId = $state('');
@@ -30,7 +30,7 @@
     <form class="stack" method='post' action='?/create' enctype="multipart/form-data" use:enhance>
         <input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
 
-        <label>Title <input type="text" name='title' required></label>
+        <label>Title <input type="text" name='title' required value={defaultTitle}></label>
         <label>Date <input type="date" name='date'></label>
         <label>Location <input type='text' name='location'></label>
         <label>Number of participants <input type="number" name='size'></label>
