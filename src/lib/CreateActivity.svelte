@@ -30,35 +30,48 @@
     <form class="stack" method='post' action='?/create' enctype="multipart/form-data" use:enhance>
         <input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
 
-        <label>Title <input type="text" name='title' required value={defaultTitle}></label>
-        <label>Date <input type="date" name='date'></label>
-        <label>Location <input type='text' name='location'></label>
-        <label>Number of participants <input type="number" name='size'></label>
+        <label class="label">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
+        <label class="label">Date <input class="input" type="date" name='date'></label>
+        <label class="label">Location <input class="input" type='text' name='location'></label>
+        <label class="label">Number of participants <input class="input" type="number" name='size'></label>
         <!-- TODO: allow users to enter multiple users' names -->
         <div>
-			<label>
+			<label class="label">
 				Participants
-				<select bind:value={selectedId}>
-					<option value="">Add a friend</option>
-					{#each friends as friend}
-						<option value={friend.accountId.$oid}>{friend.name}</option>
-					{/each}
-				</select>
+				<div class="select">
+					<select bind:value={selectedId}>
+						<option value="">Add a friend</option>
+						{#each friends as friend}
+							<option value={friend.accountId.$oid}>{friend.name}</option>
+						{/each}
+					</select>
+				</div>
 			</label>
-			<button type="button" onclick={addFriendActivity}>Add</button>
+			<button class="button" type="button" onclick={addFriendActivity}>Add</button>
 
 			<ul>
 				{#each participantsList as participant}
 					<li>
 						{participant.name}
-						<button type="button" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
+						<button class="button" type="button" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
 					</li>
 				{/each}
 			</ul>
 		</div>
-        <label>Description <textarea name='description'></textarea></label>
-        <label>Image <input type="file" name='image'/></label>
-        <button>Create</button>
+        <label class="label">Description <textarea class="textarea" name='description'></textarea></label>
+		<div class="file">
+			<label class="file-label">
+        		<label class="label">Image <input class="file-input" type="file" name='image'/></label>
+				<span class="file-cta">
+					<!-- TODO: add icon for upload -->
+					<span class="file-icon">
+					  <i class="fas fa-upload"></i>
+					</span>
+					<span class="file-label"> Upload image </span>
+				</span>
+			</label>
+		</div>
+        <button class="button">Create</button>
     </form>
 </div>
 

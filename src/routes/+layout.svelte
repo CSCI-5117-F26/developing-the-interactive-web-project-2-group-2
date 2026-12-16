@@ -17,6 +17,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
 </svelte:head>
 
 <Header loggedIn={Boolean(data.user)} />

@@ -6,5 +6,5 @@
 
 <div id='onboarding'>
     <ProfileForm/>
-    <button onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
+    <button class="button is-primary" onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
 </div>
