@@ -13,11 +13,23 @@
             }; }}>
         <div class="picture">
             <ProfilePic size={96}/>
-            <label> Profile picture <input type="file" name="image"/></label>
+            <div class="file">
+                <label class="file-label">
+                    <label class="label">Profile Picture</label>
+                    <input class="file-input" type="file" name="image"/>
+                    <span class="file-cta">
+                        <!-- TODO: add icon for upload -->
+                        <span class="file-icon">
+                          <i class="fas fa-upload"></i>
+                        </span>
+                        <span class="file-label"> Upload image </span>
+                    </span>
+                </label>
+            </div>
         </div>
-        <label>Name<input type="text" name='name' bind:value={name}></label>
-        <label>Bio<textarea name='bio' bind:value={bio}></textarea></label>
-        <button>Save</button>
+        <label class="label">Name<input class="textarea" type="text" rows="1" name='name' bind:value={name}></label>
+        <label class="label">Bio<textarea class="textarea" name='bio' bind:value={bio}></textarea></label>
+        <button class="button">Save</button>
     </form>
 </div>
 

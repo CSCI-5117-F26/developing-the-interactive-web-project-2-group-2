@@ -2,14 +2,14 @@
 	let { size = 64, src = undefined }: { size?: number; src?: string } = $props();
 </script>
 
-<div class="ProfilePic" style:--size="{size}px">
+<div class="image" id="ProfilePic" style:--size="{size}px">
 	{#if src}
 		<img {src} alt="" />
 	{/if}
 </div>
 
 <style>
-	.ProfilePic {
+	#ProfilePic {
 		flex-shrink: 0;
 		width: var(--size);
 		height: var(--size);
