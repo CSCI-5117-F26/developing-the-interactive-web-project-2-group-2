@@ -30,7 +30,7 @@
                             <a href={resolve('/activities/create/[title]', {title: item})}>{item}</a>
                             <form method='post' action='?/removeBucketlist' use:enhance>
                                 <input class="input" type='hidden' name='bucketlistText' value={item}/>
-                                <button class="button" type='submit'>Remove</button>
+                                <button class="button is-danger" type='submit'>Remove</button>
                             </form>
                         </li>
                     {/each}
