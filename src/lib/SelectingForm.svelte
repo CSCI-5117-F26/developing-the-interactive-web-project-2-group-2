@@ -13,7 +13,7 @@
         {#each activities as activity}
         <div class='input'>
             <div class='container'>
-                <input type='checkbox' name='checkboxes' value={activity._id.$oid} class='checkboxes'/>
+                <input class="input" type='checkbox' name='checkboxes' value={activity._id.$oid}/>
                 <div class='activity'>
                     <h1>{activity.title}</h1>
                     {#if activity.date != null}
@@ -26,7 +26,7 @@
             </div>
         </div>
         {/each}
-        <button onclick={()=>{goto(resolve('/onboarding/create'))}}>Save</button>
+        <button class="button" onclick={()=>{goto(resolve('/onboarding/create'))}}>Save</button>
     </form>
 </div>
 

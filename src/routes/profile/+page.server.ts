@@ -7,15 +7,15 @@ import * as db from "#lib/server/mongodb.server.ts";
 import { redirect } from "@sveltejs/kit";
 
 
-    export const load: PageServerLoad = async ({ request }) => {
-        const session = await auth.api.getSession({ headers: request.headers });
-        if (!session) {
-            return fail(400, "Unauthorized");
-        }    
-        
-        const profile = await db.getProfile(String(session.user.id));
-        return {profile};
-    };
+export const load: PageServerLoad = async ({ request }) => {
+    const session = await auth.api.getSession({ headers: request.headers });
+    if (!session) {
+        return fail(400, "Unauthorized");
+    }    
+    
+    const profile = await db.getProfile(String(session.user.id));
+    return {profile};
+};
 
 export const actions: Actions = {
     editProfile: async ({request, locals}) => {

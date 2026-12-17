@@ -1,11 +1,15 @@
 <script lang='ts'>
+    import ProfilePic from '#lib/ProfilePic.svelte';
+    
     let {data} = $props();
     let {profile} = $derived(data);
 </script>
 
 <div id='friendInfo'>
-    <p>Image here</p>
-    <!-- TODO: add image here -->
+    <ProfilePic
+        src={typeof profile?.image === 'string' ? profile.image : undefined}
+        size={96}
+    />
     <div>
         <h1>{profile.name}</h1>
         <p>Bio: {profile.bio}</p>
@@ -13,12 +17,11 @@
 </div>
 
 <form method='post' action='?/removeFriend'>
-    <input type='hidden' name='targetAccId' value={profile.accountId.$oid}/>
-    <button>Remove Friend</button>
+    <input class="input" type='hidden' name='targetAccId' value={profile.accountId.$oid}/>
+    <button class="button">Remove Friend</button>
 </form>
 
 <style>
-
     #friendInfo {
         display: flex;
         flex-direction: column;

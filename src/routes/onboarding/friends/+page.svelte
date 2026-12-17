@@ -2,9 +2,8 @@
     import AddFriends from "#lib/AddFriends.svelte";
     import { goto } from '$app/navigation';
     import { resolve } from '$app/paths';
-    import type { PageProps } from './$types';
 
-    let { form }: PageProps = $props();
+    let { form } = $props();
 </script>
 
 <div class="add-friends stack">

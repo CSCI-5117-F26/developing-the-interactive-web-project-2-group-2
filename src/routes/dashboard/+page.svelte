@@ -22,8 +22,8 @@
                 <p>No friends added yet!</p>
             {/if}
         </div>
-        <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
-        <button onclick={()=>{goto(resolve('/activities/create'))}}>Create New Event</button>
+        <button class="button" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
+        <button class="button" onclick={()=>{goto(resolve('/activities/create'))}}>Create New Event</button>
     </div>
     <div id='activities'>
         <div id='upcoming'>

@@ -8,11 +8,11 @@
 </script>
 
 <div class="selecting stack">
-	<p class="subtitle is-6 mb-4">Select from list of activities: </p>
+	<p class="subtitle">Select from list of activities: </p>
 
 	<div id="options"> 
 		{#each list as item} 
-			<label class="checkbox box option-card mb-0">
+			<label class="checkbox box option-card">
 				<input type="checkbox" name="selected" value={item._id.$oid} />
 				<span>{item.title}</span>
 			</label>

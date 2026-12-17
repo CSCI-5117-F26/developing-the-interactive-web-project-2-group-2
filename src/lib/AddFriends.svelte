@@ -20,13 +20,26 @@
 <div class="add-friends stack">
 	<h1>Add New Friends</h1>
 
-	<form method="post" action="?/search" use:enhance>
-		<label class="label">
-			Search
-			<input class="input" type="text" name="search" placeholder="search" bind:value={search} />
-		</label>
-		<button class="button" type="submit">Search</button>
-	</form>
+    <div id="search">
+        <form method="post" action="?/search" use:enhance>
+            <div class="field has-addons">
+                <div class="control is-expanded">
+                    <!-- TODO: add search icon -->
+                    <input
+                        class="input"
+                        type="search"
+                        name="search"
+                        placeholder="Search..."
+                        bind:value={search}
+                    />
+                </div>
+                <div class="control">
+                    <button class="button is-primary" type="submit">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
 
 	{#if form?.error}
 		<p>{form.error}</p>
