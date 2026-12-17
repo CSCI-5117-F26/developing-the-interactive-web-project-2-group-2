@@ -11,7 +11,7 @@
 <div id='dashboard'>
     <div id='friends'>
         <div id='friendsList'>
-            <a href={resolve('/friends')}><h1>Your Friends</h1></a>
+            <a href={resolve('/friends')}><h1 class="subtitle">Your Friends</h1></a>
             {#if upcomingActivities.length != 0}
                 <div class='preview'>
                     {#each friends as friend}
@@ -27,7 +27,7 @@
     </div>
     <div id='activities'>
         <div id='upcoming'>
-            <a href={resolve('/activities?filter=upcoming')}><h1>Upcoming Activities</h1></a>
+            <a href={resolve('/activities?filter=upcoming')}><h1 class="subtitle">Upcoming Activities</h1></a>
             {#if upcomingActivities.length != 0}
                 <div class='preview'>
                     {#each upcomingActivities as activity}
@@ -39,7 +39,7 @@
             {/if}
         </div>
         <div id='new'>
-            <a href={resolve('/activities?filter=new')}><h1>New Activities</h1></a>
+            <a href={resolve('/activities?filter=new')}><h1 class="subtitle">New Activities</h1></a>
             {#if newActivities.length != 0}
                 <div class='preview'>
                     {#each newActivities as activity}
