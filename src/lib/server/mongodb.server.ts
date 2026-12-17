@@ -35,7 +35,9 @@ export type Activity = {
     image: File | null,
     scheduled: boolean,
     complete: boolean,
-    creator: ObjectId
+    creator: ObjectId,
+    charmColor: string,
+    charmEmoji: string
 }
 
 // Help from AI for escaping and bug fixes
