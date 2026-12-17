@@ -10,8 +10,9 @@
 </script>
 
 <dialog bind:this={dialog} onclose={() => (showModal = false)}>
-    <div>
+    <div class="notification">
+        <button class="delete"></button>
         {@render children?.()}
-        <button type="button" onclick={() => (showModal = false)}>Close</button>
+        <!-- <button class="button" type="button" onclick={() => (showModal = false)}>Close</button> -->
     </div>
 </dialog>

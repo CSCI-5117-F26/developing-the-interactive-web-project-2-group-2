@@ -52,6 +52,7 @@
 	<div class="navbar-menu">
 		<div class="navbar-start">
 			<a class="navbar-item" href={resolve('/dashboard')}>Dashboard</a>
+			<a class="navbar-item" href={resolve('/activities')}>Activities</a>
 			<a class="navbar-item" href={resolve('/friends')}>Friends</a>
 			<a class="navbar-item" href={resolve('/profile')}>Profile</a>
 		</div>
