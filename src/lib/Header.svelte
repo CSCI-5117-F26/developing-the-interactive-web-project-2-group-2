@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { authClient } from '#lib/auth-client.ts';
@@ -8,11 +9,21 @@
 
 	let { loggedIn = false }: { loggedIn?: boolean } = $props();
 	let showModal = $state(false);
+	let isSubscribed = $state(false);
 
 	async function signout() {
 		await authClient.signOut();
 		await goto(resolve('/signin'), { refreshAll: true });
 	}
+
+	onMount(async () => {
+		if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+		const registration = await navigator.serviceWorker.ready;
+		const existing = await registration.pushManager.getSubscription();
+		if (existing) {
+			isSubscribed = true;
+		}
+	});
 
 	async function enableNotifications() {
 		// if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -60,7 +71,15 @@
 	<div class="navbar-end">
 		<div class="navbar-item">
 			{#if loggedIn}
-				<button class="button" onclick={enableNotifications} id='notificationButton'>Notifications</button>
+				<button
+					class="button {isSubscribed ? 'is-success' : ''}"
+					onclick={enableNotifications}
+					// could make it so disabled={isSubscribed}
+					// TODO add notifications page nav or put that in profile?
+					id="notificationButton"
+				>
+					{isSubscribed ? 'Notifications On ✓' : 'Notifications'}
+				</button>
 				<button class="button is-primary" onclick={signout}>Logout</button>
 			{/if}
 		</div>

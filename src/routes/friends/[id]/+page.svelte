@@ -18,7 +18,7 @@
 
 <form method='post' action='?/removeFriend'>
     <input class="input" type='hidden' name='targetAccId' value={profile.accountId.$oid}/>
-    <button class="button">Remove Friend</button>
+    <button class="button is-danger">Remove Friend</button>
 </form>
 
 <style>

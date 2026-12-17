@@ -53,7 +53,7 @@
 				{#each participantsList as participant}
 					<li>
 						{participant.name}
-						<button class="button" type="button" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
+						<button class="button" type="button is-danger" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
 					</li>
 				{/each}
 			</ul>
