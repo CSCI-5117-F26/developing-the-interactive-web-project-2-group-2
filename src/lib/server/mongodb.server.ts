@@ -182,12 +182,17 @@ export async function addFriend(userAccId: string, targetAccId: string) {
     // can't add self
     if (userAccId == targetAccId) return false;
 
+    // add each other as friends
     const result = await profiles.updateOne(
         { accountId: userOID },
         { $addToSet: { friends: targetOID } }
     );
+    const res2 = await profiles.updateOne(
+        { accountId: targetOID },
+        { $addToSet: { friends: userOID } }
+    );
 
-    return result.matchedCount === 1;
+    return result.matchedCount === 1 && res2.matchedCount == 1;
 }
 
 export async function removeFriend(userAccId: string, targetAccId: string) {
