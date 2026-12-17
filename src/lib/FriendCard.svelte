@@ -1,5 +1,6 @@
 <script lang='ts'>
     import {resolve} from '$app/paths';
+    import ProfilePic from '#lib/ProfilePic.svelte';
 
     let props = $props();
 	let friend = $derived(props.friend);
@@ -21,7 +22,8 @@
 </script>
 
 <div id='friendCard'>
-    <div id='card'>
+    <div class="card" id='card'>
+        <ProfilePic src={typeof friend?.image === 'string' ? friend.image : undefined} size={48} />
         {#if friendId}
             <a href={resolve('/friends/[id]', {id: friendId})}><h1>{friend.name}</h1></a>
         {:else}
@@ -31,6 +33,7 @@
 </div>
 
 <style>
+    /* TODO: make cards bigger, same size, and center image */
     #friendCard {
         display: flex;
     }

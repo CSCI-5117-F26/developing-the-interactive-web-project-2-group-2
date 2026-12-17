@@ -4,32 +4,40 @@ import { fail } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
 
 export const actions = {
-	search: async ({ request }) => {
+	search: async({request}) => {
 		const session = await auth.api.getSession({ headers: request.headers });
-		const formData = await request.formData();
-		const query = String(formData.get('search') ?? '');
-		const currentUserId = session?.user?.id ?? '';
+		const user = session?.user ?? null;
+		const userId = String(user?.id ?? '');
 
-		const results = await db.searchProfiles(query, currentUserId);
-		return { results };
+		const formData = await request.formData();
+		const query = String(formData.get('search') ?? '').trim();
+		const results = await db.searchProfiles(query, userId);
+		return {results: results};
 	},
 
-	addFriend: async ({ request }) => {
+	addFriend: async({request}) => {
 		const session = await auth.api.getSession({ headers: request.headers });
-		const formData = await request.formData();
-		const targetAccId = String(formData.get('targetAccId') ?? '');
-		const currentUserId = session?.user?.id ?? '';
+		const user = session?.user ?? null;
+		const userAccId = String(user?.id ?? '').trim();
 
-		if (!currentUserId || !targetAccId) {
-			return fail(400, { error: 'Missing account information.' });
+		const formData = await request.formData();
+		const targetAccId = String(formData.get('targetAccId') ?? '').trim();
+
+		if (!userAccId) {
+			return fail(400, { message: "Missing user account ID" });
 		}
 
-		const ok = await db.addFriend(currentUserId, targetAccId);
-		if (!ok) {
-			return fail(400, { error: 'Could not add friend.' });
+		if (!targetAccId) {
+			return fail(400, { message: "Missing target account ID" });
+		}
+
+		const success = await db.addFriend(userAccId, targetAccId);
+		if (!success) {
+			return fail(400, { message: "Failed to add friend" });
 		}
 
 		return { added: true, targetAccId };
 	}
 } satisfies Actions;
+
 
