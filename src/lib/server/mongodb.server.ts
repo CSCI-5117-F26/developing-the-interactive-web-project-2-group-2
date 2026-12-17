@@ -205,6 +205,10 @@ export async function removeFriend(userAccId: string, targetAccId: string) {
         { accountId: userOID },
         { $pull: { friends: targetOID } }
     );
+    const result2 = await profiles.updateOne(
+        { accountId: targetOID },
+        { $pull: { friends: userOID } }
+    );
 
     return result.matchedCount === 1;
 }
