@@ -8,5 +8,5 @@
 
 <div class='create stack'>
     <CreateActivity friends={data.friends}/>
-    <button onclick={()=>{goto(resolve('/onboarding/friends'))}}>Skip</button>
+    <button class="button is-primary" onclick={()=>{goto(resolve('/onboarding/friends'))}}>Skip</button>
 </div>

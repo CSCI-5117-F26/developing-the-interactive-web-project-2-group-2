@@ -93,122 +93,134 @@
     }
 </script>
 
-<div id='activityPage'>
-    <div id='topRowButtons'>
-        <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
-        <div id='editDeleteButton'>
+<div id='activityPage' class="section pt-4">
+    <div id='topRowButtons' class='mb-5'>
+        <button class="button" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
+        <div id='editDeleteButton' class="buttons">
             {#if userId == activity.creator.$oid}
                 {#if editFlag == false}
-                    <button onclick={()=>{editFlag = true}}>Edit</button>
-                    <button onclick={deleteActivity}>Delete</button>
+                    <button class="button" onclick={()=>{editFlag = true}}>Edit</button>
+                    <button class="button is-danger" onclick={deleteActivity}>Delete</button>
                 {:else}
-                    <button onclick={()=>{editFlag = false}}>Cancel</button>
+                    <button class="button is-warning" onclick={()=>{editFlag = false}}>Cancel</button>
                 {/if}
             {/if}
         </div>
     </div>
-    <div id='activityInfo'>
+    <div id='activityInfo' class='box'>
         {#if editFlag == false}
-        <div>
+        <div  id='mediaColumn' class='has-text-centered'>
             <p>Image here</p>
             <!-- TODO: add image here -->
             {#if activity.scheduled == false}
                 {#if userId == activity.creator.$oid}
                 <form method='POST' action='?/scheduled' use:enhance>
-                    <input type="hidden" name='id' value={activity._id.$oid}>
-                    <button>Schedule!</button>
+                    <input class="input" type="hidden" name='id' value={activity._id.$oid}>
+                    <button class="button">Schedule!</button>
                 </form>
                 {:else if !searchParticipantsList(String(userId)) && !requestSent}
-                <button onclick={join}>Ask to Join!</button>
+                <button class="button" onclick={join}>Ask to Join!</button>
                 {/if}
             {/if}
         </div>
-        <div>
-            <h1>{activity.title}</h1>
-            <div id='friendsList'>
+        <div id='infoColumn'>
+            <h1 class='title is-3 mb-3'>{activity.title}</h1>
+            <div id='friendsList' class='mb-4'>
                 {#if activity.participants?.length}
                     {#each activity.participants as participant}
                         <FriendCard friend={participant}/>
                     {/each}
                 {:else}
-                    <p>No current participants</p>
+                    <p class='has-text-grey'>No current participants</p>
                 {/if}
             </div>
-            <div id='details'>
+            <div id='details' class='tags mb-4'>
                 <!-- TODO: CSS change to pill buttons -->
                 {#if activity.date != null}
-                <p>{activity.date.$date}</p>
+                    <span  class='tag is-info'>{activity.date.$date}</span>
                 {/if}
-                <p>{activity.location}</p>
-                <p>{activity.size}</p>
+                <span class='tag'>{activity.location}</span>
+                <span class='tag'>{activity.size}</span>
             </div>
-            <p>{activity.description}</p>
+            <p class='content'>{activity.description}</p>
         </div>
         {:else}
-        <form method='POST' action="?/edit" enctype="multipart/form-data" use:enhance={update}>
+        <form id="editForm" method='POST' action="?/edit" enctype="multipart/form-data" use:enhance={update}>
             <input type='hidden' name='editFlag' bind:value={editFlag}/>
-            <div>
-                <label>Image Upload <input type="file" name='image'/></label>
+            <div class="field">
+                <label class="label">Image Upload <input class="input" type="file" name='image'/></label>
             </div>
             <div>
-                <h1><label>Title <input type="text" name='title' bind:value={activity.title}/></label></h1>
-                <div id='friendsList'>
-                    <label>
+                <h1><label class="label">Title <input class="input" type="text" name='title' bind:value={activity.title}/></label></h1>
+                <div id='friendsList' class="mb-4">
+                    <label class="label">
                         Participants
-                        <select bind:value={selectedFriendId}>
-                            <option value="">Add a friend</option>
-                            {#each availableFriends ?? [] as friend}
-                                <option value={friend.accountId.$oid}>{friend.name}</option>
-                            {/each}
-                        </select>
+                        <div class="select">
+                            <select bind:value={selectedFriendId}>
+                                <option class="option" value="">Add a friend</option>
+                                {#each availableFriends ?? [] as friend}
+                                    <option value={friend.accountId.$oid}>{friend.name}</option>
+                                {/each}
+                            </select>
+                        </div>
                     </label>
-                    <button type="button" onclick={addFriend}>Add</button>
+                    <button class="button" type="button" onclick={addFriend}>Add</button>
 
-                    <ul>
+                    <ul class="mt-2">
                         {#each participantsList as participant}
-                            <li>
+                            <li class="mt-2">
                                 {participant.name}
-                                <button type="button" onclick={() => removeFriend(participant.id)}>Remove</button>
+                                <button class="button is-danger is-small" type="button" onclick={() => removeFriend(participant.id)}>Remove</button>
                             </li>
                         {/each}
                     </ul>
                 </div>
-                <div id='details'>
-                    <label>Date <input type="date" name='date' bind:value={dateString}/></label>
-                    <label>Location <input type="text" name='location' bind:value={activity.location}/></label>
-                    <label>Size <input type="number" name='size' bind:value={activity.size}></label>
+                <div id='details'  class="field is-grouped is-grouped-multiline mb-4">
+                    <label class="label mr-3">Date <input class="input" type="date" name='date' bind:value={dateString}/></label>
+                    <label class="label mr-3">Location <input class="input" type="text" name='location' bind:value={activity.location}/></label>
+                    <label class="label">Size <input class="input" type="number" name='size' bind:value={activity.size}></label>
                 </div>
-                <label>Description <textarea name='description'>{activity.description}</textarea></label>
-                <button>Save</button>
+                <label class="label">Description <textarea class="textarea" name='description'>{activity.description}</textarea></label>
+                <button class="button is-primary mt-3">Save</button>
             </div>
         </form>
         {/if}
     </div>
 </div>
 
-<style>
-    #activityPage {
-        display: flex;
-        flex-direction: column;
-    }
+<style> 
+    #topRowButtons { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        gap: 1rem; 
+    } 
 
-    #activityInfo {
-        display: flex;
-        gap: 1em;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
+    #activityInfo { 
+        display: grid; 
+        grid-template-columns: 240px 1fr; 
+        gap: 2rem; 
+        align-items: start; 
+    } 
 
-    #topRowButtons {
-        display: flex;
-        justify-content: space-between;
-        flex-wrap: wrap;
-    }
+    #friendsList { 
+        display: flex; 
+        gap: 0.75rem; 
+        flex-wrap: wrap; 
+        align-items: center; 
+    } 
 
-    #editDeleteButton {
-        display: flex;
-        justify-content: flex-end;
-        gap: 1em;
-        flex-wrap: wrap;
-    }
-</style>
+    #editForm { 
+        grid-column: 1 / -1; 
+        display: grid; 
+        grid-template-columns: 240px 1fr; 
+        gap: 2rem; 
+    } 
+
+    @media (max-width: 768px) { 
+        #activityInfo, 
+        #editForm { 
+            grid-template-columns: 1fr; 
+        } 
+    } 
+</style> 
