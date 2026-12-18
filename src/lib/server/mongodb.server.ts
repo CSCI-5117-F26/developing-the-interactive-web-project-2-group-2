@@ -71,14 +71,28 @@ export async function getActivity(id: string) {
     return activity ? EJSON.serialize(activity) : null;
 }
 
-export async function getUpcomingActivities(limit=0) {
-    const upcomingActivities = await activities.find({scheduled: true, complete: false}).limit(limit).toArray();        // TODO: include ones user is in
+export async function getUpcomingActivities(limit=0, accountId?:string) {
+    // returns the upcoming scheduled, incomplete activities for a user that the user is a participant in, limited by the specified number of activities
+    const filter: Record<string, any> = { scheduled: true, complete: false };
+    if (accountId) {
+        if (!ObjectId.isValid(accountId)) return [];
+        filter["participants.id"] = new ObjectId(accountId);
+    }
+    const upcomingActivities = await activities.find(filter).limit(limit).toArray();       
     return EJSON.serialize(upcomingActivities);
 }
 
-export async function getNewActivities(limit=0) {
-    const upcomingActivities = await activities.find({scheduled: false}).limit(limit).toArray();        // TODO: only show user is not in
-    return EJSON.serialize(upcomingActivities);
+export async function getNewActivities(limit=0, accountId?:string) {
+    // returns unscheduled activities that the user is not a participant in, and user is not the creator of the activity
+    const filter: Record<string, any> = { scheduled: false };
+    if (accountId) {
+        if (!ObjectId.isValid(accountId)) return [];
+        const accId = new ObjectId(accountId);
+        filter["participants.id"] = { $ne: accId };
+        filter.creator = { $ne: accId };
+    }
+    const newActivities = await activities.find(filter).limit(limit).toArray();        // TODO: only show activities that the user is not in
+    return EJSON.serialize(newActivities);
 }
 
 export async function createActivity(activity: Activity, participants: any[]) {

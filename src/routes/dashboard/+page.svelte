@@ -12,7 +12,7 @@
     <div id='friends'>
         <div id='friendsList'>
             <a href={resolve('/friends')}><h1 class="subtitle">Your Friends</h1></a>
-            {#if upcomingActivities.length != 0}
+            {#if friends.length != 0}
                 <div class='preview'>
                     {#each friends as friend}
                         <FriendCard friend={friend}/>

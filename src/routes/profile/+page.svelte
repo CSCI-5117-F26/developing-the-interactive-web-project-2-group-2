@@ -9,7 +9,6 @@
 	const items = $derived((profile?.bucketlist ?? []).slice().reverse());
 	let showEdit = $state(false);
 	let gridView = $state(true);
-	let newItem = $state('');
 </script>
 
 <div id="profile" class="stack">
@@ -27,14 +26,13 @@
 			{gridView ? 'List view' : 'Grid view'}
 		</button>
 
-		<form class="level-right" method="post" action="?/addBucketlist" use:enhance>
-			<div class="field has-addons">
-				<div class="control">
-					<input class="input" type="text" name="bucketlistInput" placeholder="Add bucket list item" bind:value={newItem} />
-				</div>
-				<div class="control"><button class="button is-primary">+</button></div>
-			</div>
-		</form>
+		<a
+			class="button is-primary"
+			aria-label="Add bucket list item"
+			href={resolve('/activities/create')}
+		>
+			+
+		</a>
 	</div>
     
 
