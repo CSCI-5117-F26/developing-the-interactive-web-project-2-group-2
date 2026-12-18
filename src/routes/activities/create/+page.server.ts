@@ -4,10 +4,11 @@ import type { Actions, PageServerLoad } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
 
-export const load: PageServerLoad = async ({ request }) => {
+export const load: PageServerLoad = async ({ request, url }) => {
 	const session = await auth.api.getSession({ headers: request.headers });
 	const friends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
-	return { friends };
+	const defaultTitle = url.searchParams.get("title")?.trim() ?? "";
+	return { friends, defaultTitle };
 };
 
 export const actions = {

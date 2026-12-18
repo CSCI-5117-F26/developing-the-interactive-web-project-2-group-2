@@ -3,8 +3,8 @@
     import Modal from "./Modal.svelte";
 
 	let {
-		color = $bindable("#ff0000"),
-		emoji = $bindable("⭐")
+		color = $bindable(),
+		emoji = $bindable()
      } = $props();
 
 	let showModal = $state(false);

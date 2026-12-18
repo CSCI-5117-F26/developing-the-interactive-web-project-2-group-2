@@ -7,7 +7,7 @@
 	let participantsList = $state<{ id: string; name: string }[]>([]);
 	let selectedId = $state('');
 
-	let charmColor = $state("#ff0000");
+	let charmColor = $state("#0000ff");
 	let charmEmoji = $state("⭐");
 
 	function addFriendActivity() {
