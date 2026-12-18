@@ -16,32 +16,28 @@
     if (activity.date != null) {
         dateString = String(activity.date.$date).slice(0, 10);
     }
-    let participantsList = $state<{ id: string; name: string }[]>([]);
+    let participantsList = $derived(activity.participants);
     let selectedFriendId = $state('');
     let requestSent = $state(false);
 	let charmColor = $state(activity.charmColor || DEFAULT_CHARM_COLOR);
 	let charmEmoji = $state(activity.charmEmoji || DEFAULT_CHARM_EMOJI);
 
-    function openEdit() {
-        dateString = activity?.date?.$date ? String(activity.date.$date).slice(0, 10) : '';
-        participantsList = (activity.participants ?? []).map((p: any) => ({
-            id: typeof p.id === 'string' ? p.id : p.id.$oid,
-            name: p.name
-        }));
-        selectedFriendId = '';
-        editFlag = true;
-    }
-
     function addFriend() {
         if (selectedFriendId == '') return;
+
+        console.log(selectedFriendId);
+
         const alreadyInList = participantsList.some((p) => p.id == selectedFriendId);
         if (alreadyInList) return;
 
         const friend = (availableFriends ?? []).find((f: any) => f.accountId.$oid == selectedFriendId);
+        console.log(friend);
         if (friend) {
-            participantsList = [...participantsList, { id: friend.accountId.$oid, name: friend.name }];
+            participantsList = [...participantsList, { id: friend.accountId, name: friend.name }];
             selectedFriendId = '';
         }
+
+        console.log(participantsList);
     }
 
     function removeFriend(id: string) {
@@ -73,6 +69,18 @@
     }
 
     async function update() {
+        // save participants list (participantsList)
+        const url = '/api/activity';
+        console.log(participantsList);
+
+        await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                list: participantsList, 
+                activityId: activity._id.$oid})
+        });
+
         return async ({ result, update }) => {
             await update();               // applies redirect / invalidates load data
             if (result.type === 'redirect' || result.type === 'success') {

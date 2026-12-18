@@ -26,17 +26,6 @@
 	});
 
 	async function enableNotifications() {
-		// if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-		// 	showModal = true;
-		// 	return;
-		// }
-
-		// const permissions = await Notification.requestPermission();
-		// if (permissions != "granted") {
-		// 	showModal = true;
-		// 	return;
-		// };
-
 		const registration = await navigator.serviceWorker.ready;
 		const subscription = await registration.pushManager.subscribe({
 			userVisibleOnly: true,
@@ -48,6 +37,12 @@
 			headers: {'Content-Type': 'application/json'},
 			body: JSON.stringify({subscription: subscription})
 		});
+
+		if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+		const existing = await registration.pushManager.getSubscription();
+		if (existing) {
+			isSubscribed = true;
+		}
 	}
 </script>
 
