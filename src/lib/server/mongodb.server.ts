@@ -96,8 +96,9 @@ export async function getNewActivities(limit=0, accountId: string) {
         $and: [
             {$or: [{ scheduled: false },
                    { date: { $gte: new Date() } }
-                ]},
-            { "participants.id": { $ne: oid } }]
+            ]},
+            { "participants.id": { $ne: oid } }],
+            creator: { $ne: accountId }
     };
     const results = activities.find(filter).sort({ date: 1 });
     if (limit > 0) {
