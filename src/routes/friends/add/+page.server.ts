@@ -35,7 +35,8 @@ export const actions = {
 		if (!success) {
 			return fail(400, { message: "Failed to add friend" });
 		}
+		const friend = await db.getProfile(targetAccId);
 
-		return { added: true, targetAccId };
+		return { added: true, targetAccId, name: friend?.name };
 	}
 } satisfies Actions;

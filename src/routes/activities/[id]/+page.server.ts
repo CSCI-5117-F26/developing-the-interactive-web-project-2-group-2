@@ -60,6 +60,7 @@ export const actions = {
         let modifiedActivity: any = {};
 
         for (const key of formData.keys()) {
+            console.log(key);
             if (key == 'image' && formData.get(key).size == 0) {
                 // TODO: update image in db
                 console.log('update image to db');

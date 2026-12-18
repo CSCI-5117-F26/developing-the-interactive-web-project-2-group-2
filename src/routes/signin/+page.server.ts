@@ -9,6 +9,8 @@ export const actions = {
         const formData = await request.formData();
         const email = String(formData.get('email') ?? '').trim();
         const password = String(formData.get('password') ?? '').trim();
+        // return email in failure so it can be repopulated
+        if (!email || !password) return fail(400, { message: 'Please enter your email and password', email });
 
         try {
             await auth.api.signInEmail({
@@ -18,8 +20,8 @@ export const actions = {
 					callbackURL: '/dashboard'
 				}
             });
-        } catch {
-            return fail(400, { message: 'Login failed' });
+        } catch (e) {
+            return fail(400, { message: e.body.message ?? 'Login Failed' });
         }
     },
     signup: async ({request}) => {
@@ -27,6 +29,8 @@ export const actions = {
         const name = String(formData.get('name') ?? '').trim();
         const email = String(formData.get('email') ?? '').trim();
         const password = String(formData.get('password') ?? '').trim();
+
+        if (!name || !email || !password) return fail(400, { message: 'Please enter your name, email, and password' });
 
         try {
             const res = await auth.api.signUpEmail({
@@ -49,8 +53,8 @@ export const actions = {
                 }
                 await db.createProfile(profile);
             }
-        } catch {
-            return fail(400, { message: 'Signup failed' });
+        } catch (e) {
+            return fail(400, { message: e.body.message ?? 'Signup Failed' });
         }
         return redirect(303, '/onboarding/profile');
     }

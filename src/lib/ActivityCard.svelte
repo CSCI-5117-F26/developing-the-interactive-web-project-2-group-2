@@ -1,5 +1,6 @@
 <script lang='ts'>
     import {resolve} from '$app/paths';
+    import Charm from './Charm.svelte';
 
     let props = $props();
     let activity = $derived(props.activity);
@@ -14,6 +15,7 @@
         {#if activity.image == null}
             <p>{activity.description}</p>
         {/if}
+        <Charm color={activity.charmColor} emoji={activity.charmEmoji}></Charm>
     </div>
 </div>
 

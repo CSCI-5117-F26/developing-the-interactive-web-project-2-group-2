@@ -4,17 +4,12 @@
 	let { form }: { form?: Record<string, any> | null } = $props();
 
 	let search = $state('');
-	let addedFriends = $state<{ id: string; name: string }[]>([]);
 
 	function getAccountId(profile: any) {
 		return profile.accountId?.$oid ?? profile.accountId;
 	}
 
-	function markAdded(profile: any) {
-		const id = getAccountId(profile);
-		if (!id || addedFriends.some((f) => f.id == id)) return;
-		addedFriends = [...addedFriends, { id, name: profile.name }];
-	}
+
 </script>
 
 <div class="add-friends stack">
@@ -50,7 +45,6 @@
 			<ul>
 				{#each form.results as profile}
 					{@const id = getAccountId(profile)}
-					{@const alreadyAdded = addedFriends.some((f) => f.id == id)}
 					<li>
 						<span>{profile.name}</span>
 						<form method="post" action="?/addFriend" use:enhance={()=>{markAdded(profile);}}>
@@ -58,10 +52,8 @@
 							<button
 								class="button"
 								type="submit"
-								disabled={alreadyAdded}
-								// onclick={() => markAdded(profile)}
 							>
-								{alreadyAdded ? 'Added' : 'Add'}
+								Add
 							</button>
 						</form>
 					</li>
@@ -71,16 +63,10 @@
 			<p>No profiles found</p>
 		{/if}
 	{/if}
-
-	{#if addedFriends.length > 0}
-		<div>
-			<h1 class="label">Added Friends</h1>
-			<ul>
-				{#each addedFriends as friend}
-					<li> - {friend.name}</li>
-				{/each}
-			</ul>
-		</div>
+	{#if form?.added}
+		<p class="has-text-success">
+			Added {form.name} as a friend!
+		</p>
 	{/if}
 </div>
 
