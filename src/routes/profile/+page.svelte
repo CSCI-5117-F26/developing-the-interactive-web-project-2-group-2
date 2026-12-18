@@ -1,57 +1,64 @@
 <script lang="ts">
+	import ProfileHeader from '#lib/ProfileHeader.svelte';
 	import ProfileForm from '#lib/ProfileForm.svelte';
-    import {enhance} from "$app/forms";
-    import { resolve } from "$app/paths";
+	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 
-	let { data } = $props();
+	let { data, form } = $props();
 	const profile = $derived(data.profile);
-	let addBucketlistText = $state("");
+	const items = $derived((profile?.bucketlist ?? []).slice().reverse());
+	let showEdit = $state(false);
+	let gridView = $state(true);
+	let newItem = $state('');
 </script>
 
-<div id='profile'>
-    <div>
-        <ProfileForm profile={profile}/>
-    </div>
+<div id="profile" class="stack">
+	<ProfileHeader {profile} count={items.length}>
+		<button class="button is-small" aria-label="Edit" onclick={() => (showEdit = !showEdit)}> edit </button>
+	</ProfileHeader>
 
-    <div>
-        <h1 class="label">Bucketlist</h1>
-        <form method='post' action='?/addBucketlist' use:enhance>
-            <div id='bucketlistInput'>
-                <input class="input" type='text' name='bucketlistInput' placeholder='Add New Bucketlist Item' bind:value={addBucketlistText}>
-                <button class="button is-primary" type="submit">Add</button>
-            </div>
-        </form>
-        {#if profile.bucketlist}
-            {#if profile.bucketlist.length > 0}
-                <ul>
-                    <!-- slice() for shallow copy, reverse() to show recent elements higher -->
-                    {#each profile.bucketlist.slice().reverse() as item}
-                        <li>
-                            <a href={resolve('/activities/create/[title]', {title: item})}>{item}</a>
-                            <form method='post' action='?/removeBucketlist' use:enhance>
-                                <input class="input" type='hidden' name='bucketlistText' value={item}/>
-                                <button class="button is-danger" type='submit'>Remove</button>
-                            </form>
-                        </li>
-                    {/each}
-                </ul>
-            {:else}
-                <p>No bucketlist items</p>
-            {/if}
-        {/if}
-    </div>
+	{#if showEdit}
+		<div class="box"><ProfileForm {profile} {form} /></div>
+	{/if}
+
+	<div class="buttons is-right mb-0">
+
+		<button class="button" onclick={() => (gridView = !gridView)}>
+			{gridView ? 'List view' : 'Grid view'}
+		</button>
+
+		<form class="level-right" method="post" action="?/addBucketlist" use:enhance>
+			<div class="field has-addons">
+				<div class="control">
+					<input class="input" type="text" name="bucketlistInput" placeholder="Add bucket list item" bind:value={newItem} />
+				</div>
+				<div class="control"><button class="button is-primary">+</button></div>
+			</div>
+		</form>
+	</div>
+    
+
+	{#if items.length == 0}
+		<p>No bucketlist items</p>
+	{:else}
+		<div class={gridView ? 'fixed-grid has-2-cols-mobile has-4-cols' : ''}>
+			<div class={gridView ? 'grid' : 'stack'}>
+				{#each items as item}
+					<div class="cell card">
+						<div class="card-content">
+							<a href={resolve('/activities/create/[title]', { title: item })}>
+								<p class="title is-5">{item}</p>
+							</a>
+						</div>
+						<footer class="card-footer">
+							<form class="card-footer-item" method="post" action="?/removeBucketlist" use:enhance>
+								<input type="hidden" name="bucketlistText" value={item} />
+								<button class="button is-danger is-light is-small">Remove</button>
+							</form>
+						</footer>
+					</div>
+				{/each}
+			</div>
+		</div>
+	{/if}
 </div>
-
-<style>
-    #profile {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        align-items: start;
-    }
-
-    #bucketlistInput {
-        display: flex;
-        gap: 0.5rem;
-    }
-</style>
