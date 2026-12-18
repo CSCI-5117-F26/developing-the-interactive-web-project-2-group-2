@@ -35,7 +35,9 @@ export type Activity = {
     image: File | null,
     scheduled: boolean,
     complete: boolean,
-    creator: ObjectId
+    creator: ObjectId,
+    charmColor: string,
+    charmEmoji: string
 }
 
 // Help from AI for escaping and bug fixes
@@ -71,28 +73,56 @@ export async function getActivity(id: string) {
     return activity ? EJSON.serialize(activity) : null;
 }
 
-export async function getUpcomingActivities(limit=0, accountId?:string) {
-    // returns the upcoming scheduled, incomplete activities for a user that the user is a participant in, limited by the specified number of activities
-    const filter: Record<string, any> = { scheduled: true, complete: false };
-    if (accountId) {
-        if (!ObjectId.isValid(accountId)) return [];
-        filter["participants.id"] = new ObjectId(accountId);
+export async function getUpcomingActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        date: { $gte: new Date() },
+        $or: [{ creator: oid }, { "participants.id": oid }]
+    };
+    const results = activities.find(filter).sort({ date: 1 });
+    if (limit > 0) {
+        results.limit(limit);
     }
-    const upcomingActivities = await activities.find(filter).limit(limit).toArray();       
+
+    const upcomingActivities = await results.toArray();
     return EJSON.serialize(upcomingActivities);
 }
 
-export async function getNewActivities(limit=0, accountId?:string) {
-    // returns unscheduled activities that the user is not a participant in, and user is not the creator of the activity
-    const filter: Record<string, any> = { scheduled: false };
-    if (accountId) {
-        if (!ObjectId.isValid(accountId)) return [];
-        const accId = new ObjectId(accountId);
-        filter["participants.id"] = { $ne: accId };
-        filter.creator = { $ne: accId };
+export async function getNewActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        $and: [
+            {$or: [{ scheduled: false },
+                   { date: { $gte: new Date() } }
+            ]},
+            { "participants.id": { $ne: oid } }],
+            creator: { $ne: accountId }
+    };
+    const results = activities.find(filter).sort({ date: 1 });
+    if (limit > 0) {
+        results.limit(limit);
     }
-    const newActivities = await activities.find(filter).limit(limit).toArray();        // TODO: only show activities that the user is not in
-    return EJSON.serialize(newActivities);
+
+    const pastActivities = await results.toArray();
+    return EJSON.serialize(pastActivities);
+}
+
+export async function getPastActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        date: { $lt: new Date() },
+        $or: [{ creator: oid }, { "participants.id": oid }]
+    };
+    const results = activities.find(filter).sort({ date: -1 });
+    if (limit > 0) {
+        results.limit(limit);
+    }
+
+    const pastActivities = await results.toArray();
+    return EJSON.serialize(pastActivities);
 }
 
 export async function createActivity(activity: Activity, participants: any[]) {

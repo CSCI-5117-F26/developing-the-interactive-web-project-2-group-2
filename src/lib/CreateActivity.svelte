@@ -1,10 +1,15 @@
 <script lang='ts'>
     import {enhance} from "$app/forms";
+	import EditableCharm from "./EditableCharm.svelte";
+	import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from "./EditableCharm.svelte";
 
     let { friends = [], defaultTitle = "" } = $props();
 
 	let participantsList = $state<{ id: string; name: string }[]>([]);
 	let selectedId = $state('');
+
+	let charmColor = $state(DEFAULT_CHARM_COLOR);
+	let charmEmoji = $state(DEFAULT_CHARM_EMOJI);
 
 	function addFriendActivity() {
         if (selectedId == '') return;
@@ -26,10 +31,14 @@
 <!-- Creates new activity, DOES NOT schedule it! -->
 <!-- TODO: work on images -->
 <div class='new-activity stack'>
-    <h1>Create New Activity</h1>
+	<div>
+		<h1>Create New Activity</h1>
+		<EditableCharm bind:color="{charmColor}" bind:emoji="{charmEmoji}"></EditableCharm>
+	</div>
     <form class="stack" method='post' action='?/create' enctype="multipart/form-data" use:enhance>
-        <input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
-
+		<input type="hidden" name="charmColor" value={charmColor} />
+		<input type="hidden" name="charmEmoji" value={charmEmoji} />
+		<input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
         <label class="label">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
         <label class="label">Date <input class="input" type="date" name='date'></label>
         <label class="label">Location <input class="input" type='text' name='location'></label>
