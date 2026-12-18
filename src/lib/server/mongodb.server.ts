@@ -89,15 +89,14 @@ function participantFilter(accountIds: string[]) {
 
 export async function getUpcomingActivities(limit=0, accountIds: string[]) {
     const pFilter = participantFilter(accountIds);
-    const filter: Record<string, unknown> = {
-        date: { $gte: new Date() },
-        ...pFilter
-    };
+    if (!pFilter) return [];
+    let today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const filter = { scheduled: true, complete: false, date: { $gte: today }, ...pFilter };
     const results = activities.find(filter).sort({ date: 1 });
     if (limit > 0) {
         results.limit(limit);
     }
-
     const upcomingActivities = await results.toArray();
     return EJSON.serialize(upcomingActivities);
 }
@@ -126,7 +125,7 @@ export async function getNewActivities(limit=0, accountId: string) {
                    { date: { $gte: new Date() } }
             ]},
             { "participants.id": { $ne: oid } }],
-            creator: { $ne: accountId }
+            creator: { $ne: oid }
     };
     const results = activities.find(filter).sort({ date: 1 });
     if (limit > 0) {

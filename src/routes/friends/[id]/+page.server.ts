@@ -1,10 +1,8 @@
-import type { Actions } from './$types';
-import { error, redirect } from '@sveltejs/kit';
-import { resolve } from '$app/paths';
-import { fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad  } from './$types';
+import { error, redirect, fail } from '@sveltejs/kit';
 import * as db from '#lib/server/mongodb.server.ts';
 
-export const load: PageLoad = async ({params, locals}) => {
+export const load: PageServerLoad = async ({params, locals}) => {
     if (!locals.user) redirect(303, '/signin');
     const uid = locals.user.id;
     const friendId = params.id;
@@ -19,13 +17,12 @@ export const load: PageLoad = async ({params, locals}) => {
 
 export const actions = {
     removeFriend: async ({request, locals}) => {
+        if (!locals.user) {
+            redirect(303, '/signin');
+        }
         const formData = await request.formData();
         const targetAccId = String(formData.get('targetAccId') ?? '').trim();
-        const userAccId = String(locals.user.id ?? locals.user._id ?? '').trim();
-
-        if (!userAccId) {
-            return fail(400, { message: "Missing user account ID" });
-        }
+        const userAccId = locals.user.id;
 
         if (!targetAccId) {
             return fail(400, { message: "Missing target account ID" });

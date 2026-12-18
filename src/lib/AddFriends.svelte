@@ -47,7 +47,7 @@
 					{@const id = getAccountId(profile)}
 					<li>
 						<span>{profile.name}</span>
-						<form method="post" action="?/addFriend" use:enhance={()=>{markAdded(profile);}}>
+						<form method="post" action="?/addFriend" use:enhance>
 							<input class="input" type="hidden" name="targetAccId" value={id} />
 							<button
 								class="button"
