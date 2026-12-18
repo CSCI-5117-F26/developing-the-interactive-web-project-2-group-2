@@ -4,13 +4,17 @@ import { resolve } from '$app/paths';
 import { fail } from '@sveltejs/kit';
 import * as db from '#lib/server/mongodb.server.ts';
 
-export const load: PageLoad = async ({parent, params}) => {
-    // const {userId} = await parent();
-    const profile = await db.getProfile(params.id);
+export const load: PageLoad = async ({params, locals}) => {
+    if (!locals.user) redirect(303, '/signin');
+    const uid = locals.user.id;
+    const friendId = params.id;
+    const profile = await db.getProfile(friendId);
     if (profile == null) {
         error(404, 'Profile not found');
     }
-    return {profile};
+    const upcomingActivities = await db.getUpcomingActivities(4, [uid, friendId]);
+    const pastActivities = await db.getPastActivities(0, [uid, friendId]);
+    return {profile, upcomingActivities, pastActivities};
 }
 
 export const actions = {

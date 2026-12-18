@@ -1,11 +1,14 @@
 <script lang="ts">
 	import ProfileHeader from '#lib/ProfileHeader.svelte';
 	import ProfileForm from '#lib/ProfileForm.svelte';
-	import { enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
+    import {enhance} from "$app/forms";
+    import { resolve } from "$app/paths";
+    import CharmDisplay from '#lib/CharmDisplay.svelte';
 
 	let { data, form } = $props();
 	const profile = $derived(data.profile);
+    const pastActivities = $derived(data.pastActivities);
+	let addBucketlistText = $state("");
 	const items = $derived((profile?.bucketlist ?? []).slice().reverse());
 	let showEdit = $state(false);
 	let gridView = $state(true);
@@ -73,3 +76,26 @@
 		</div>
 	{/if}
 </div>
+
+<div id='pastCharms'>
+    <h1 class="subtitle">Your Charms</h1>
+    {#if pastActivities.length != 0}
+        <CharmDisplay activities={pastActivities}></CharmDisplay>
+    {:else}
+        <p>Attend events to collect charms!</p>
+    {/if}
+</div>
+
+<style>
+    #profile {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    #bucketlistInput {
+        display: flex;
+        gap: 0.5rem;
+    }
+</style>
