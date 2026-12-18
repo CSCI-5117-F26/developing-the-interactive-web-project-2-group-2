@@ -105,6 +105,8 @@ export async function scheduleActivity(id: string) {
     return res.modifiedCount == 1 && res.matchedCount == 1;
 }
 
+
+// likely delete, used in onboarding, user cannot add themself to activity if not creator
 export async function addParticipant(activityId: string[], userId: string) {
     const user = await profiles.findOne({accountId: new ObjectId(userId)});
     if (user) {
@@ -123,6 +125,13 @@ export async function addParticipant(activityId: string[], userId: string) {
         return res.modifiedCount;
     }
     return null;
+}
+
+export async function addParticipants(activityId: string, participants: FriendPreview[]) {
+    const res = await activities.updateOne(
+        {_id: new ObjectId(activityId)},
+        {$set: {participants: participants}}
+    );
 }
 
 export async function getProfile(id: string) {
