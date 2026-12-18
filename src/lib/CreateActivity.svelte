@@ -16,7 +16,7 @@
         const inList = participantsList.some((p) => p.id == selectedId);
         if (inList) return;
 
-        const friend = friends.find((f: any) => f._id.$oid == selectedId);
+        const friend = friends.find((f: any) => f.accountId.$oid == selectedId);
         if (friend) {
             participantsList = [...participantsList, { id: friend._id.$oid, name: friend.name }];
             selectedId = '';
@@ -62,7 +62,7 @@
 				{#each participantsList as participant}
 					<li>
 						{participant.name}
-						<button class="button" type="button is-danger" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
+						<button type="button" class="button is-danger" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
 					</li>
 				{/each}
 			</ul>

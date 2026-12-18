@@ -27,7 +27,7 @@
                     <!-- slice() for shallow copy, reverse() to show recent elements higher -->
                     {#each profile.bucketlist.slice().reverse() as item}
                         <li>
-                            <a href={resolve('/activities/create?title=[title]', {title: item})}>{item}</a>
+                            <a href={resolve('/activities/create?title=[title]', {title: item})} class="button is-primary">{item}</a>
                             <form method='post' action='?/removeBucketlist' use:enhance>
                                 <input class="input" type='hidden' name='bucketlistText' value={item}/>
                                 <button class="button is-danger" type='submit'>Remove</button>

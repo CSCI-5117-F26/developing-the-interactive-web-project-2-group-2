@@ -1,8 +1,8 @@
-import type { PageLoad } from './$types';
+import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
 import * as db from '#lib/server/mongodb.server.ts';
 
-export const load: PageLoad = async ({locals}) => {
+export const load: PageServerLoad = async ({locals}) => {
     if (!locals.user) redirect(303, '/signin');
     const uid = locals.user.id;
     const upcomingActivities = await db.getUpcomingActivities(4, uid);

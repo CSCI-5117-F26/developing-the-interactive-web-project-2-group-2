@@ -9,10 +9,9 @@ import { redirect } from "@sveltejs/kit";
 
 export const load: PageServerLoad = async ({ request }) => {
     const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) {
-        return fail(400, "Unauthorized");
-    }    
-    
+    if (!session?.user?.id) {
+        redirect(303, '/signin');
+    }   
     const profile = await db.getProfile(String(session.user.id));
     return {profile};
 };
@@ -47,7 +46,10 @@ export const actions: Actions = {
     addBucketlist: async ({request, locals}) => {
         const formData = await request.formData();
         const bucketlistItem = String(formData.get("bucketlistInput") ?? '').trim();
-        const userAccId = String(locals.user.id ?? locals.user._id ?? '').trim();
+        if (!locals.user?.id) {
+            redirect(303, '/signin');
+        }
+        const userAccId = locals.user.id;
 
         if (!userAccId) {
             return fail(400, { message: "Missing user account ID" });
@@ -67,7 +69,10 @@ export const actions: Actions = {
     removeBucketlist: async ({request, locals}) => {
         const formData = await request.formData();
         const bucketlistText = String(formData.get("bucketlistText") ?? '').trim();
-        const userAccId = String(locals.user.id ?? locals.user._id ?? '').trim();
+        if (!locals.user?.id) {
+            redirect(303, '/signin');
+        }
+        const userAccId = locals.user.id;
 
         if (!userAccId) {
             return fail(400, { message: "Missing user account ID" });
