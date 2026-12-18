@@ -9,6 +9,7 @@ attachDatabasePool(client);
 export const database = client.db('project2');  // we can change later
 const activities = database.collection<Activity>('activities');
 const profiles = database.collection<Profile>('profiles');
+const subscriptions = database.collection('subscriptions');
 
 type FriendPreview = {
     id: ObjectId,
@@ -126,7 +127,6 @@ export async function addParticipant(activityId: string[], userId: string) {
 
 export async function getProfile(id: string) {
     if (!ObjectId.isValid(id)) return null;
-
     const user = await profiles.findOne({accountId: new ObjectId(id)});
     return user ? EJSON.serialize(user) : null;
 }
@@ -173,7 +173,7 @@ export async function searchProfiles(searchInput: string, accountId: string) {
     return EJSON.serialize(result);
 }
 
-export async function addfriend(userAccId: string, targetAccId: string) {
+export async function addFriend(userAccId: string, targetAccId: string) {
     if (!ObjectId.isValid(userAccId) || !ObjectId.isValid(targetAccId)) return false;
 
     const userOID = new ObjectId(userAccId);
@@ -236,4 +236,41 @@ export async function removeBucketlist(userAccId: string, bucketlistItem: string
     );
 
     return result.matchedCount === 1;
+}
+export async function addSubscription(subscription: PushSubscription, userId: string) {
+    await subscriptions.updateOne(
+        { endpoint: subscription.endpoint, userId: new ObjectId(userId) },
+        {
+			$set: {
+				userId: new ObjectId(userId),
+				subscription,
+				updatedAt: new Date()
+			}
+		},
+		{ upsert: true }
+    );
+}
+
+// Retrieves subscriptions from one user
+export async function getSubscriptions(userId: string) {
+    if (!ObjectId.isValid(userId)) {
+        return false;
+    }
+
+    const subscriptionList = await subscriptions.find({userId: new ObjectId(userId)}).toArray();
+    return EJSON.serialize(subscriptionList);
+}
+
+// Retrieves subscriptions from multiple users
+export async function getManySubscriptions(ids: ObjectId[]) {
+    const subscriptionList = await subscriptions.find({userId: {$in: ids}}).toArray();
+    return EJSON.serialize(subscriptionList);
+}
+
+export async function deleteSubscription(userId: string) {
+    if (!ObjectId.isValid(userId)) {
+        return false;
+    }
+
+    await subscriptions.deleteOne({userId: new ObjectId(userId)});
 }

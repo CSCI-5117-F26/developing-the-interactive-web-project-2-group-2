@@ -3,37 +3,38 @@
 	import { resolve } from '$app/paths';
 
 	let props = $props();
-	let list = $derived(props.list ?? []);
+	let list = $derived(props.activities ?? []);
 	let ishobby = $derived(props.ishobby);
 </script>
 
 <div class="selecting stack">
-	<p>Select from list of activities</p>
+	<p class="subtitle">Select from list of activities: </p>
 
-	<div class="options"> 
+	<div id="options"> 
 		{#each list as item} 
-			<label class="option">
-				<input type="checkbox" name="selected" value={item} />
-				{item}
+			<label class="checkbox box option-card">
+				<input type="checkbox" name="selected" value={item._id.$oid} />
+				<span>{item.title}</span>
 			</label>
 		{/each}
 	</div>
 
-	<button onclick={() => goto(resolve('/onboarding/create'))}>Save</button>
+	<button class="button" onclick={() => goto(resolve('/onboarding/create'))}>Save</button>
 </div>
 
 <style>
-	.options {
+	#options {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
 		gap: var(--med-gap) 2rem;
 	}
 
-	.option {
-		flex-direction: row;
+	.option-card {
+		display: flex;
 		align-items: center;
+		gap: 0.6rem;
 		padding: var(--small-gap);
-		background: var(--color-box);
+		/* background: var(--color-box); */
 		border: var(--border);
 	}
 

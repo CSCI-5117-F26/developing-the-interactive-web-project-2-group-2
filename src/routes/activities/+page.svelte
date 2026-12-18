@@ -12,13 +12,28 @@
 <div id='activities'>
     <div id='buttons'>
         <div>
-            <button onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
-            <button onclick={()=>{goto(resolve('/activities/create'))}}>Add</button>
+            <button class="button" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
+            <button class="button is-primary" onclick={()=>{goto(resolve('/activities/create'))}}>Add</button>
         </div>
-        <form method='GET' action='/activities'>
-            <input type='text' name='query' placeholder="Search Activities" bind:value={query}>
-            <button>Search</button>
-        </form>
+        <div id="search">
+            <form method="GET" action="/activities">
+                <div class="field has-addons">
+                    <div class="control is-expanded">
+                        <!-- TODO: add search icon -->
+                        <input
+                            class="input"
+                            type="search"
+                            name="query"
+                            placeholder="Search Activities"
+                            bind:value={query}
+                        />
+                    </div>
+                    <div class="control">
+                        <button class="button is-primary" type="submit">Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 
     <div id='activitiesList'>
