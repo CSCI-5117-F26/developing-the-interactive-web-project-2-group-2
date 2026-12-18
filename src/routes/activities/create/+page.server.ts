@@ -43,6 +43,9 @@ export const actions = {
 				participants.push({ id: friend.id, name: friend.name });
 			}
 		}
+
+		const charmColor = formData.get('charmColor');
+		const charmEmoji = formData.get('charmEmoji');
 		
 		const image = formData.get('image');
 		// TODO: get image
@@ -57,7 +60,9 @@ export const actions = {
 			image: null,
 			scheduled: false,
 			complete: false,
-			creator: new ObjectId(session?.user.id)
+			creator: new ObjectId(session?.user.id),
+			charmColor: charmColor,
+			charmEmoji: charmEmoji
 		}
 		await db.createActivity(activity, participants);
 		redirect(303, '/activities');
