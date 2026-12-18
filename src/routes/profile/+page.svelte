@@ -44,18 +44,31 @@
 		<div class={gridView ? 'fixed-grid has-2-cols-mobile has-4-cols' : ''}>
 			<div class={gridView ? 'grid' : 'stack'}>
 				{#each items as item}
-					<div class="cell card">
-						<div class="card-content">
-							<a href={resolve('/activities/create/[title]', { title: item })}>
-								<p class="title is-5">{item}</p>
-							</a>
+					<div class="cell">
+						<div class="card bucketlist-card">
+							<div class="card-image">
+								<figure class="image is-4by3">
+									<img
+										src="https://bulma.io/assets/images/placeholders/1280x960.png"
+										alt="Placeholder image"
+									/>
+								</figure>
+							</div>
+							<div class="card-content">
+								<a
+									class="title is-4"
+									href={resolve('/activities/create/[title]', { title: item })}
+								>
+									{item}
+								</a>
+							</div>
+							<footer class="card-footer">
+								<form class="card-footer-item" method="post" action="?/removeBucketlist" use:enhance>
+									<input type="hidden" name="bucketlistText" value={item} />
+									<button class="button is-danger is-light is-small">Remove</button>
+								</form>
+							</footer>
 						</div>
-						<footer class="card-footer">
-							<form class="card-footer-item" method="post" action="?/removeBucketlist" use:enhance>
-								<input type="hidden" name="bucketlistText" value={item} />
-								<button class="button is-danger is-light is-small">Remove</button>
-							</form>
-						</footer>
 					</div>
 				{/each}
 			</div>
