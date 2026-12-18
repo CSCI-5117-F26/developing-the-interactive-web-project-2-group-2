@@ -1,14 +1,15 @@
 <script lang='ts'>
     import {enhance} from "$app/forms";
 	import EditableCharm from "./EditableCharm.svelte";
+	import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from "./EditableCharm.svelte";
 
     let { friends = [], defaultTitle = "" } = $props();
 
 	let participantsList = $state<{ id: string; name: string }[]>([]);
 	let selectedId = $state('');
 
-	let charmColor = $state("#0000ff");
-	let charmEmoji = $state("⭐");
+	let charmColor = $state(DEFAULT_CHARM_COLOR);
+	let charmEmoji = $state(DEFAULT_CHARM_EMOJI);
 
 	function addFriendActivity() {
         if (selectedId == '') return;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { color, emoji, size } = $props();
+	let { color, emoji, size=2.5 } = $props();
 </script>
 
 <div

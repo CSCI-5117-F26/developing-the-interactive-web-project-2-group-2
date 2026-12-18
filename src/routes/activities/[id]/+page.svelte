@@ -1,8 +1,11 @@
 <script lang='ts'>
     import FriendCard from '#lib/FriendCard.svelte';
+    import Charm from '#lib/Charm.svelte';
+    import EditableCharm from '#lib/EditableCharm.svelte';
     import { enhance } from '$app/forms';
     import { goto, refreshAll } from '$app/navigation';
     import {resolve} from '$app/paths';
+    import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from '#lib/EditableCharm.svelte';
 
     let {data} = $props();
     let {activity, userId} = $derived(data);
@@ -16,6 +19,8 @@
     let participantsList = $state<{ id: string; name: string }[]>([]);
     let selectedFriendId = $state('');
     let requestSent = $state(false);
+	let charmColor = $state(activity.charmColor || DEFAULT_CHARM_COLOR);
+	let charmEmoji = $state(activity.charmEmoji || DEFAULT_CHARM_EMOJI);
 
     function openEdit() {
         dateString = activity?.date?.$date ? String(activity.date.$date).slice(0, 10) : '';
@@ -125,6 +130,7 @@
         </div>
         <div id='infoColumn'>
             <h1 class='title is-3 mb-3'>{activity.title}</h1>
+            <Charm color={activity.charmColor} emoji={activity.charmEmoji}></Charm>
             <div id='friendsList' class='mb-4'>
                 {#if activity.participants?.length}
                     {#each activity.participants as participant}
@@ -147,11 +153,14 @@
         {:else}
         <form id="editForm" method='POST' action="?/edit" enctype="multipart/form-data" use:enhance={update}>
             <input type='hidden' name='editFlag' bind:value={editFlag}/>
+            <input type="hidden" name="charmColor" value={charmColor} />
+		    <input type="hidden" name="charmEmoji" value={charmEmoji} />
             <div class="field">
                 <label class="label">Image Upload <input class="input" type="file" name='image'/></label>
             </div>
             <div>
                 <h1><label class="label">Title <input class="input" type="text" name='title' bind:value={activity.title}/></label></h1>
+                <EditableCharm bind:color="{charmColor}" bind:emoji="{charmEmoji}"></EditableCharm>
                 <div id='friendsList' class="mb-4">
                     <label class="label">
                         Participants

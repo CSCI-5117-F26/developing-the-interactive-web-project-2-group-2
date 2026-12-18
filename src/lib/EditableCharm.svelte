@@ -1,11 +1,17 @@
+<script module lang="ts">
+	export const DEFAULT_CHARM_COLOR = "#0000ff";
+	export const DEFAULT_CHARM_EMOJI = "⭐";
+</script>
+
 <script lang="ts">
 	import Charm from "./Charm.svelte";
     import Modal from "./Modal.svelte";
 
 	let {
 		color = $bindable(),
-		emoji = $bindable()
-     } = $props();
+		emoji = $bindable(),
+		size = 2.5
+    } = $props();
 
 	let showModal = $state(false);
 	let draftColor = $state(color);
@@ -30,7 +36,7 @@
 	onclick={openModal}
 	title={"Edit Charm"}
 >
-	<Charm {color} {emoji} size=3 />
+	<Charm {color} {emoji} {size} />
 </button>
 
 <Modal bind:showModal>
