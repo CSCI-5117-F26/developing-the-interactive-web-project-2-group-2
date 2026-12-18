@@ -7,13 +7,12 @@ import * as db from "#lib/server/mongodb.server.ts";
 import { redirect } from "@sveltejs/kit";
 
 
-export const load: PageServerLoad = async ({ request }) => {
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session?.user?.id) {
-        redirect(303, '/signin');
-    }   
-    const profile = await db.getProfile(String(session.user.id));
-    return {profile};
+export const load: PageServerLoad = async ({ request, locals }) => {
+    if (!locals.user) redirect(303, '/signin');
+    const uid = locals.user.id;
+    const pastActivities = await db.getPastActivities(0, uid);
+    const profile = await db.getProfile(uid);
+    return {profile, pastActivities};
 };
 
 export const actions: Actions = {

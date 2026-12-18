@@ -1,17 +1,22 @@
 <script module lang="ts">
 	export const DEFAULT_CHARM_COLOR = "#0000ff";
 	export const DEFAULT_CHARM_EMOJI = "⭐";
+	
 </script>
 
 <script lang="ts">
 	import Charm from "./Charm.svelte";
     import Modal from "./Modal.svelte";
+	import { onMount } from "svelte";
 
 	let {
 		color = $bindable(),
 		emoji = $bindable(),
 		size = 2.5
     } = $props();
+	// document.querySelector('emoji-picker')?.addEventListener('emoji-click', event => console.log(event.detail));
+	document.querySelector('emoji-picker')?.addEventListener('emoji-click', event => emoji=event.detail.unicode);
+
 
 	let showModal = $state(false);
 	let draftColor = $state(color);
@@ -29,6 +34,10 @@
 		emoji = draftEmoji;
 		showModal = false;
 	}
+
+	onMount(() => {
+		import('emoji-picker-element');
+	});
 </script>
 
 <button
@@ -51,12 +60,17 @@
 			Color
 			<input type="color" bind:value={draftColor} />
 		</label>
-
-        <!-- TODO: make this a real emoji picker (library) -->
-		<label>
-			Emoji
-			<input type="text" bind:value={draftEmoji} />
-		</label>
+		Emoji
+		<emoji-picker class="light charm-picker"
+			onemoji-click={(event) => {
+				if (event.detail?.unicode) {
+					draftEmoji = event.detail.unicode;
+				}
+			}}
+		
+			style:--button-hover-background= {draftColor}
+			style:--button-active-background= {draftColor}
+		></emoji-picker>
 
 		<div class="buttons">
 			<button type="button" onclick={() => (showModal = false)}>Cancel</button>
@@ -77,5 +91,9 @@
 		justify-content: flex-end;
 		gap: 0.5rem;
 		margin-top: 0.5rem;
+	}
+
+	:global(emoji-picker.charm-picker) {
+		--background: #f3f4f6;
 	}
 </style>
