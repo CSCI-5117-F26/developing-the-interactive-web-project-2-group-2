@@ -78,7 +78,7 @@ export async function getUpcomingActivities(limit=0, accountId?:string) {
         if (!ObjectId.isValid(accountId)) return [];
         filter["participants.id"] = new ObjectId(accountId);
     }
-    const upcomingActivities = await activities.find(filter).limit(limit).toArray();       // TODO: include ones user is in
+    const upcomingActivities = await activities.find(filter).limit(limit).toArray();       
     return EJSON.serialize(upcomingActivities);
 }
 
