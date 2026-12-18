@@ -35,7 +35,9 @@ export type Activity = {
     image: File | null,
     scheduled: boolean,
     complete: boolean,
-    creator: ObjectId
+    creator: ObjectId,
+    charmColor: string,
+    charmEmoji: string
 }
 
 // Help from AI for escaping and bug fixes
@@ -71,28 +73,56 @@ export async function getActivity(id: string) {
     return activity ? EJSON.serialize(activity) : null;
 }
 
-export async function getUpcomingActivities(limit=0, accountId?:string) {
-    // returns the upcoming scheduled, incomplete activities for a user that the user is a participant in, limited by the specified number of activities
-    const filter: Record<string, any> = { scheduled: true, complete: false };
-    if (accountId) {
-        if (!ObjectId.isValid(accountId)) return [];
-        filter["participants.id"] = new ObjectId(accountId);
+export async function getUpcomingActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        date: { $gte: new Date() },
+        $or: [{ creator: oid }, { "participants.id": oid }]
+    };
+    const results = activities.find(filter).sort({ date: 1 });
+    if (limit > 0) {
+        results.limit(limit);
     }
-    const upcomingActivities = await activities.find(filter).limit(limit).toArray();       
+
+    const upcomingActivities = await results.toArray();
     return EJSON.serialize(upcomingActivities);
 }
 
-export async function getNewActivities(limit=0, accountId?:string) {
-    // returns unscheduled activities that the user is not a participant in, and user is not the creator of the activity
-    const filter: Record<string, any> = { scheduled: false };
-    if (accountId) {
-        if (!ObjectId.isValid(accountId)) return [];
-        const accId = new ObjectId(accountId);
-        filter["participants.id"] = { $ne: accId };
-        filter.creator = { $ne: accId };
+export async function getNewActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        $and: [
+            {$or: [{ scheduled: false },
+                   { date: { $gte: new Date() } }
+            ]},
+            { "participants.id": { $ne: oid } }],
+            creator: { $ne: accountId }
+    };
+    const results = activities.find(filter).sort({ date: 1 });
+    if (limit > 0) {
+        results.limit(limit);
     }
-    const newActivities = await activities.find(filter).limit(limit).toArray();        // TODO: only show activities that the user is not in
-    return EJSON.serialize(newActivities);
+
+    const pastActivities = await results.toArray();
+    return EJSON.serialize(pastActivities);
+}
+
+export async function getPastActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        date: { $lt: new Date() },
+        $or: [{ creator: oid }, { "participants.id": oid }]
+    };
+    const results = activities.find(filter).sort({ date: -1 });
+    if (limit > 0) {
+        results.limit(limit);
+    }
+
+    const pastActivities = await results.toArray();
+    return EJSON.serialize(pastActivities);
 }
 
 export async function createActivity(activity: Activity, participants: any[]) {
@@ -119,6 +149,8 @@ export async function scheduleActivity(id: string) {
     return res.modifiedCount == 1 && res.matchedCount == 1;
 }
 
+
+// likely delete, used in onboarding, user cannot add themself to activity if not creator
 export async function addParticipant(activityId: string[], userId: string) {
     const user = await profiles.findOne({accountId: new ObjectId(userId)});
     if (user) {
@@ -137,6 +169,13 @@ export async function addParticipant(activityId: string[], userId: string) {
         return res.modifiedCount;
     }
     return null;
+}
+
+export async function addParticipants(activityId: string, participants: FriendPreview[]) {
+    const res = await activities.updateOne(
+        {_id: new ObjectId(activityId)},
+        {$set: {participants: participants}}
+    );
 }
 
 export async function getProfile(id: string) {
@@ -196,12 +235,17 @@ export async function addFriend(userAccId: string, targetAccId: string) {
     // can't add self
     if (userAccId == targetAccId) return false;
 
+    // add each other as friends
     const result = await profiles.updateOne(
         { accountId: userOID },
         { $addToSet: { friends: targetOID } }
     );
+    const res2 = await profiles.updateOne(
+        { accountId: targetOID },
+        { $addToSet: { friends: userOID } }
+    );
 
-    return result.matchedCount === 1;
+    return result.matchedCount === 1 && res2.matchedCount == 1;
 }
 
 export async function removeFriend(userAccId: string, targetAccId: string) {
@@ -213,6 +257,10 @@ export async function removeFriend(userAccId: string, targetAccId: string) {
     const result = await profiles.updateOne(
         { accountId: userOID },
         { $pull: { friends: targetOID } }
+    );
+    const result2 = await profiles.updateOne(
+        { accountId: targetOID },
+        { $pull: { friends: userOID } }
     );
 
     return result.matchedCount === 1;

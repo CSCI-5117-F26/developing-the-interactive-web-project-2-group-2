@@ -55,3 +55,25 @@ export async function DELETE({request}) {
 
     return new Response('ok');
 }
+
+export async function POST({request}) {
+    const session = await auth.api.getSession({ headers: request.headers });
+    const userId = session?.user.id;
+    if (!userId) {
+        error(400, 'User must be creator to add participants');
+    }
+
+    const data = await request.json();
+    const {list, activityId} = data;
+
+    let participants2 = [];
+    for (const participant of list) {
+        participants2.push({
+            id: new ObjectId(participant.id.$oid),
+            name: participant.name
+        });
+    }
+    await db.addParticipants(activityId, participants2);
+
+    return new Response('ok');
+}

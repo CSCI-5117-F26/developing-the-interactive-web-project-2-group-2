@@ -13,6 +13,23 @@ export const load: PageServerLoad = async ({request, params}) => {
 
     const userId = session?.user.id;
     const availableFriends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
+
+    for (const friend of availableFriends) {
+        const participant = {
+            id: friend.accountId,
+            name: friend.name
+        };
+        // console.log(participant);
+
+        const idx = activity.participants.indexOf(participant);
+        // console.log(idx);
+        if (idx != -1) {
+            availableFriends.splice(idx, 1);
+        }
+    }
+    // console.log(availableFriends);
+    // console.log(activity.participants);
+
 	return { activity, availableFriends, userId };
 }
 
@@ -43,6 +60,7 @@ export const actions = {
         let modifiedActivity: any = {};
 
         for (const key of formData.keys()) {
+            console.log(key);
             if (key == 'image' && formData.get(key).size == 0) {
                 // TODO: update image in db
                 console.log('update image to db');
@@ -56,10 +74,7 @@ export const actions = {
             }
         }
 
-        const res = await db.editActivity(modifiedActivity, String(params.id));
-        if (!res) {
-            error(400, 'Could not edit task');
-        }
+        await db.editActivity(modifiedActivity, String(params.id));
 
         redirect(303, resolve('/activities/[id]', {id: String(params.id)}));
     }

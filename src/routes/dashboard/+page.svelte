@@ -3,9 +3,10 @@
     import FriendCard from '#lib/FriendCard.svelte';
     import { goto } from '$app/navigation';
     import {resolve} from '$app/paths';
+    import CharmDisplay from '#lib/CharmDisplay.svelte';
 
     let {data} = $props();
-    let {upcomingActivities, newActivities, friends} = $derived(data);
+    let {upcomingActivities, newActivities, pastActivities, friends} = $derived(data);
 </script>
 
 <div id='dashboard'>
@@ -48,6 +49,14 @@
                 </div>
             {:else}
                 <p>No new activities</p>
+            {/if}
+        </div>
+        <div id='pastCharms'>
+            <h1 class="subtitle">Your Charms</h1>
+            {#if pastActivities.length != 0}
+               <CharmDisplay activities={pastActivities}></CharmDisplay>
+            {:else}
+                <p>Attend events to collect charms!</p>
             {/if}
         </div>
     </div>

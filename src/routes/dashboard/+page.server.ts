@@ -4,10 +4,11 @@ import * as db from '#lib/server/mongodb.server.ts';
 
 export const load: PageServerLoad = async ({locals}) => {
     if (!locals.user) redirect(303, '/signin');
+    const uid = locals.user.id;
+    const upcomingActivities = await db.getUpcomingActivities(4, uid);
+    const newActivities = await db.getNewActivities(4, uid);
+    const pastActivities = await db.getPastActivities(0, uid);
+    const friends = await db.getFriends(8, uid);
 
-    const upcomingActivities = await db.getUpcomingActivities(4, locals.user.id);
-    const newActivities = await db.getNewActivities(4, locals.user.id);
-    const friends = await db.getFriends(8, locals.user.id);
-
-    return {upcomingActivities, newActivities, friends};
+    return {upcomingActivities, newActivities, pastActivities, friends};
 }

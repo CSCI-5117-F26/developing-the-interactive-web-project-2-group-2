@@ -6,5 +6,5 @@
 
 <!-- Creates new activity, DOES NOT schedule it! -->
 <div class='newActivity'>
-    <CreateActivity friends={ data.friends } />
+    <CreateActivity friends={ data.friends } defaultTitle={data.defaultTitle}/>
 </div>

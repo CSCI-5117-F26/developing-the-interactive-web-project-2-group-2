@@ -1,9 +1,18 @@
 <script lang='ts'>
     import { enhance } from '$app/forms';
     let signUpFlag = $state(false);
+    let showError = $state(true);
+    let { form } = $props();
+
+    $effect(() => {
+        if (form?.message) showError = true;
+    })
+
+    let errorMessage = $derived(showError ? (form?.message ?? "") : "");
 </script>
 
 <div class="card" id='auth'>
+
     {#if signUpFlag == false}
         <h1 class="title">Login</h1>
         <form class="stack" method='POST' action='?/login' use:enhance>
@@ -12,7 +21,7 @@
             <label class="label">Password<input class="input" type="password" placeholder="" name='password' required></label>
             <button class="button">Login</button>
         </form>
-        <button class="button" onclick={()=>{signUpFlag = true}}>Signup</button>
+        <button class="button" onclick={()=>{signUpFlag = true; showError = false;}}>Signup</button>
     {:else}
         <h1 class="title" >Sign Up</h1>
         <form class="stack" method='POST' action='?/signup' use:enhance>
@@ -22,8 +31,15 @@
             <label class="label">Password<input class="input" type="password" name='password' required></label>
             <button class="button">Sign up</button>
         </form>
-        <button class="button" onclick={()=>{signUpFlag = false}}>Login</button>
+        <button class="button" onclick={()=>{signUpFlag = false; showError = false;}}>Login</button>
     {/if}
+    <div>
+        {#if errorMessage}
+            <p class="error">{errorMessage}</p>
+            <!-- else to keep the space consistent -->
+        {:else} <p>&nbsp;</p>
+        {/if}
+    </div>
 </div>
 
 <style>

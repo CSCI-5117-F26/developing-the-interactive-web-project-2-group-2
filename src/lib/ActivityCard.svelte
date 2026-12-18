@@ -1,5 +1,6 @@
 <script lang='ts'>
     import {resolve} from '$app/paths';
+    import Charm from './Charm.svelte';
 
     let props = $props();
     let activity = $derived(props.activity);
