@@ -83,6 +83,22 @@ export async function getNewActivities(limit=0) {
     return EJSON.serialize(upcomingActivities);
 }
 
+export async function getPastActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        date: { $lt: new Date() },
+        $or: [{ creator: oid }, { "participants.id": oid }]
+    };
+    const results = activities.find(filter).sort({ date: -1 });
+    if (limit > 0) {
+        results.limit(limit);
+    }
+
+    const pastActivities = await results.toArray();
+    return EJSON.serialize(pastActivities);
+}
+
 export async function createActivity(activity: Activity, participants: any[]) {
     for (const participant of participants) {
         participant.id = new ObjectId(participant.id);
