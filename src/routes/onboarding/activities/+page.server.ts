@@ -15,10 +15,26 @@ export const actions = {
             const session = await auth.api.getSession({ headers: request.headers });
             const checkboxes = Array(String(formData.get('checkboxes')));
 
-            const res = await db.addParticipant(checkboxes, String(session?.user.id));
-            if (res == null) {
-                error(400, 'Failed to identify user')
+            // send request to join activity to creators
+            for (const activityId of checkboxes) {
+                const activity = await db.getActivity(activityId);
+                if (!activity) {
+                    error(400, 'Activity selected does not exist');
+                }
+
+                const creator = activity.creator.$oid;
+                const url = '/api/notifications/join';
+                await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({activityId, notify: creator})
+                });
             }
+
+            // const res = await db.addParticipant(checkboxes, String(session?.user.id));
+            // if (res == null) {
+            //     error(400, 'Failed to identify user')
+            // }
         }
         redirect(303, '/onboarding/create');
     }
