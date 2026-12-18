@@ -73,14 +73,39 @@ export async function getActivity(id: string) {
     return activity ? EJSON.serialize(activity) : null;
 }
 
-export async function getUpcomingActivities(limit=0) {
-    const upcomingActivities = await activities.find({scheduled: true, complete: false}).limit(limit).toArray();        // TODO: include ones user is in
+export async function getUpcomingActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        date: { $gte: new Date() },
+        $or: [{ creator: oid }, { "participants.id": oid }]
+    };
+    const results = activities.find(filter).sort({ date: 1 });
+    if (limit > 0) {
+        results.limit(limit);
+    }
+
+    const upcomingActivities = await results.toArray();
     return EJSON.serialize(upcomingActivities);
 }
 
-export async function getNewActivities(limit=0) {
-    const upcomingActivities = await activities.find({scheduled: false}).limit(limit).toArray();        // TODO: only show user is not in
-    return EJSON.serialize(upcomingActivities);
+export async function getNewActivities(limit=0, accountId: string) {
+    if (!ObjectId.isValid(accountId)) return [];
+    const oid = new ObjectId(accountId);
+    const filter: Record<string, unknown> = {
+        $and: [
+            {$or: [{ scheduled: false },
+                   { date: { $gte: new Date() } }
+                ]},
+            { "participants.id": { $ne: oid } }]
+    };
+    const results = activities.find(filter).sort({ date: 1 });
+    if (limit > 0) {
+        results.limit(limit);
+    }
+
+    const pastActivities = await results.toArray();
+    return EJSON.serialize(pastActivities);
 }
 
 export async function getPastActivities(limit=0, accountId: string) {
