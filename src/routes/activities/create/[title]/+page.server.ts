@@ -6,7 +6,10 @@ import { auth } from '#lib/auth.ts';
 
 export const load: PageServerLoad = async ({ request, params }) => {
 	const session = await auth.api.getSession({ headers: request.headers });
-	const friends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
+	if (!session?.user?.id) {
+        redirect(303, '/signin');
+    }
+	const friends = await db.getFriends(0, session.user.id);
 	const title = params.title;
 	return { friends, title };
 };
@@ -14,6 +17,9 @@ export const load: PageServerLoad = async ({ request, params }) => {
 export const actions = {
 	create: async({request}) => {
 		const session = await auth.api.getSession({ headers: request.headers });
+		if (!session?.user?.id) {
+			redirect(303, '/signin');
+		}
 		const formData = await request.formData();
 		const title = String(formData.get('title') ?? '').trim();
 
