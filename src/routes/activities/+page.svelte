@@ -4,7 +4,7 @@
     import {resolve} from '$app/paths';
 
     let {data} = $props();
-    let {activities} = $derived(data);
+    let { activities } = $derived(data);
 
     let query = $state('');
 </script>
@@ -38,7 +38,10 @@
 
     <div id='activitiesList'>
         {#each activities as activity}
-        <ActivityCard activity={activity}/>
+        {@const creator = activity.participants.find(
+            (participant) => participant.id.$oid === activity.creator.$oid
+        )}
+        <ActivityCard activity={activity} username={creator?.name ?? 'Unknown'}/>
         {/each}
     </div>
 </div>
