@@ -19,16 +19,12 @@ export const load: PageServerLoad = async ({request, params}) => {
             id: friend.accountId,
             name: friend.name
         };
-        // console.log(participant);
 
         const idx = activity.participants.indexOf(participant);
-        // console.log(idx);
         if (idx != -1) {
             availableFriends.splice(idx, 1);
         }
     }
-    // console.log(availableFriends);
-    // console.log(activity.participants);
 
 	return { activity, availableFriends, userId };
 }

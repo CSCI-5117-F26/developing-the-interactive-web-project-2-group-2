@@ -25,19 +25,14 @@
     function addFriend() {
         if (selectedFriendId == '') return;
 
-        console.log(selectedFriendId);
-
         const alreadyInList = participantsList.some((p) => p.id == selectedFriendId);
         if (alreadyInList) return;
 
         const friend = (availableFriends ?? []).find((f: any) => f.accountId.$oid == selectedFriendId);
-        console.log(friend);
         if (friend) {
             participantsList = [...participantsList, { id: friend.accountId, name: friend.name }];
             selectedFriendId = '';
         }
-
-        console.log(participantsList);
     }
 
     function removeFriend(id: string) {
@@ -71,7 +66,6 @@
     async function update() {
         // save participants list (participantsList)
         const url = '/api/activity';
-        console.log(participantsList);
 
         await fetch(url, {
             method: 'POST',
@@ -89,7 +83,7 @@
         };
     }
 
-    async function join() {
+    async function join() {         // TODO: remove request to join once labeled as participant
         const url = '/api/notifications/join';
         const res = await fetch(url, {
             method: 'POST',
