@@ -10,7 +10,7 @@ import { redirect } from "@sveltejs/kit";
 export const load: PageServerLoad = async ({ request, locals }) => {
     if (!locals.user) redirect(303, '/signin');
     const uid = locals.user.id;
-    const pastActivities = await db.getPastActivities(0, uid);
+    const pastActivities = await db.getPastActivities(0, [uid]);
     const profile = await db.getProfile(uid);
     return {profile, pastActivities};
 };
