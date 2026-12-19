@@ -25,8 +25,8 @@ export const actions = {
 		const formData = await request.formData();
 		const title = String(formData.get('title') ?? '').trim();
 
-		if (title == '') {
-			return fail(400, 'Bad Input');
+		if (!title || title == '') {
+			return fail(400, { error: 'Invalid activity title.' });
 		}
 
 		let date = null;
@@ -56,8 +56,11 @@ export const actions = {
 		// console.log('Image:', image);
 		// console.log('Image size:', image?.size);
 		let imageUrl: string | null = null;
-		if (!image || image.size === 0) {
+		if (!(image instanceof File) || image.size === 0) {
 			return fail(400, { error: 'Select an image to upload.' });
+		}
+		if (!image.type.startsWith('image/')) {
+			return fail(400, { error: 'Invalid image type.' });
 		}
 		if (image.size > 5 * 1024 * 1024) {
 			return fail(400, { error: 'Image must be smaller than 5MB.' });
