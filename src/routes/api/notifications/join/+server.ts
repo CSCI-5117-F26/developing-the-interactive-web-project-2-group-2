@@ -37,7 +37,7 @@ export async function POST({request}) {
     const subscriptionList = await db.getSubscriptions(notify);
     for (const subscription of subscriptionList) {
         try {
-            webpush.sendNotification(subscription.subscription, message);
+            await webpush.sendNotification(subscription.subscription, message);
         } catch (err: any) {
             console.error('push failed', err.statusCode, err.body ?? err.message);
             if (err.statusCode === 410 || err.statusCode === 404) {
