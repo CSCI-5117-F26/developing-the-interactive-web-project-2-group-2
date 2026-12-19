@@ -51,23 +51,22 @@ export const actions = {
 		
 		const image = formData.get('image');
 		let imageUrl: string | null = null;
-		if (!(image instanceof File) || image.size === 0) {
-			return fail(400, { error: 'Select an image to upload.' });
+	
+		if (!image instanceof File && image.size > 0) {
+			if (!image.type.startsWith('image/')) {
+				return fail(400, { error: 'Invalid image type.' });
+			}
+			if (image.size > 5 * 1024 * 1024) {
+				return fail(400, { error: 'Image must be smaller than 5MB.' });
+			}
+			const blob = await put(`activities/${image.name}`, image, {
+				access: 'public',
+				addRandomSuffix: true,
+				token: process.env.BLOB_READ_WRITE_TOKEN
+			});
+			imageUrl = blob.url;
+			// console.log('Uploaded activity image:', imageUrl);
 		}
-		if (!image.type.startsWith('image/')) {
-			return fail(400, { error: 'Invalid image type.' });
-		}
-		if (image.size > 5 * 1024 * 1024) {
-			return fail(400, { error: 'Image must be smaller than 5MB.' });
-		}
-		const blob = await put(`activities/${image.name}`, image, {
-			access: 'public',
-			addRandomSuffix: true,
-			token: process.env.BLOB_READ_WRITE_TOKEN
-		});
-		imageUrl = blob.url;
-		// console.log('Uploaded activity image:', imageUrl);
-
 		const activity = {
 			title: title,
 			description: description,
