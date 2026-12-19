@@ -88,6 +88,7 @@ function participantFilter(accountIds: string[]) {
 }
 
 export async function getUpcomingActivities(limit=0, accountIds: string[]) {
+    if (typeof accountIds === "string") accountIds = [accountIds];
     const pFilter = participantFilter(accountIds);
     if (!pFilter) return [];
     let today = new Date();
@@ -102,6 +103,7 @@ export async function getUpcomingActivities(limit=0, accountIds: string[]) {
 }
 
 export async function getPastActivities(limit=0, accountIds: string[]) {
+    if (typeof accountIds === "string") accountIds = [accountIds];
     const pFilter = participantFilter(accountIds);
     const filter: Record<string, unknown> = {
         date: { $lt: new Date() },
