@@ -6,7 +6,7 @@
     
     let {data} = $props();
     let {profile, upcomingActivities, pastActivities} = $derived(data);
-    const items = $derived((profile?.bucketlist ?? []).slice().reverse());
+    const items = $derived((profile?.bucketlist ?? []).filter((item) => item.isPublic).slice().reverse());
 
 </script>
 
