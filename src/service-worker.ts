@@ -85,7 +85,6 @@ self.addEventListener("push", async (event) => {
         return;
     }
     const text = event.data.text() // a lot more options here if you send json
-    console.log(text)
     const notification = await self.registration.showNotification(text); // a lot of options here too!
     // including follow-up if the click the notification!
 });

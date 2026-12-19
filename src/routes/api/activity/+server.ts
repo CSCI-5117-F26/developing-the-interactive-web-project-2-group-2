@@ -43,7 +43,7 @@ export async function DELETE({request}) {
     if (subscriptionList.length > 0) {
         for (const subscription of subscriptionList) {
             try {
-                webpush.sendNotification(subscription.subscription, message);
+                await webpush.sendNotification(subscription.subscription, message);
             } catch (err: any) {
                 console.error('push failed', err.statusCode, err.body ?? err.message);
                 if (err.statusCode === 410 || err.statusCode === 404) {
@@ -60,20 +60,56 @@ export async function POST({request}) {
     const session = await auth.api.getSession({ headers: request.headers });
     const userId = session?.user.id;
     if (!userId) {
-        error(400, 'User must be creator to add participants');
+        error(400, 'Must be signed in');
     }
 
     const data = await request.json();
     const {list, activityId} = data;
 
+    const activity = await db.getActivity(activityId);
+    if (!activity) {
+        error(404, 'Could not find activity');
+    }
+
+    if (userId != activity.creator.$oid) {
+        error(400, 'User must be creator to add participants');
+    }
+
     let participants2 = [];
+    let participantsIds: ObjectId[] = [];
+    let creatorName = '';
     for (const participant of list) {
+        if (participant.id.$oid == activity.creator.$oid) {
+            creatorName = participant.name;
+        }
+
+        participantsIds.push(new ObjectId(participant.id.$oid));
+
         participants2.push({
             id: new ObjectId(participant.id.$oid),
             name: participant.name
         });
     }
-    await db.addParticipants(activityId, participants2);
+    const res = await db.addParticipants(activityId, participants2);
+
+    // TODO: Send push notifications to participants stating they have been added to activity
+    if (res.modifiedCount > 0) {
+        const message = `${creatorName} updated the list participants`;
+
+        const subscriptionList = await db.getManySubscriptions(participantsIds);
+        if (subscriptionList.length > 0) {
+            for (const subscription of subscriptionList) {
+                try {
+                    await webpush.sendNotification(subscription.subscription, message);
+                } catch (err: any) {
+                    console.error('push failed', err.statusCode, err.body ?? err.message);
+                    if (err.statusCode === 410 || err.statusCode === 404) {
+                        await db.deleteSubscription(subscription._id.$oid);
+                    }
+                }
+            }
+        }
+    }
 
     return new Response('ok');
 }
