@@ -62,7 +62,7 @@ export const actions = {
         let modifiedActivity: any = {};
         const image = formData.get('image');
         if (!image || image.size === 0) {
-            return fail(400, { error: 'Please select an image to upload.' });
+            return fail(400, { error: 'Select an image to upload.' });
         }
         if (image.size > 5 * 1024 * 1024) {
             return fail(400, { error: 'Image must be smaller than 5MB.' });

@@ -104,6 +104,14 @@
             requestSent = true;
         }
     }
+    let imagePreview = $state(activity.image ?? '');
+	function updateImg(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (file) {
+			imagePreview = URL.createObjectURL(file);
+		} 
+	}
 </script>
 
 <div id='activityPage' class="section pt-4">
@@ -168,8 +176,24 @@
             <input type='hidden' name='editFlag' bind:value={editFlag}/>
             <input type="hidden" name="charmColor" value={charmColor} />
 		    <input type="hidden" name="charmEmoji" value={charmEmoji} />
-            <div class="field">
-                <label class="label">Image Upload <input class="input" type="file" name='image'/></label>
+            <div class="replace-image-container">
+                <div class="file">
+                    <label class="file-label">
+                        <input class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}>
+                        <span class="file-cta">
+                            <span class="file-label">
+                                <i class="fas fa-upload"></i>
+                                Replace image
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                {#if imagePreview}
+                    <div>
+                        <p class="label">Image Preview</p>
+                        <img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
+                    </div>
+                {/if}
             </div>
             <div>
                 <h1><label class="label">Title <input class="input" type="text" name='title' bind:value={activity.title}/></label></h1>

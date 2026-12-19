@@ -53,9 +53,11 @@ export const actions = {
 		}
 		
 		const image = formData.get('image');
+		// console.log('Image:', image);
+		// console.log('Image size:', image?.size);
 		let imageUrl: string | null = null;
 		if (!image || image.size === 0) {
-			return fail(400, { error: 'Please select an image to upload.' });
+			return fail(400, { error: 'Select an image to upload.' });
 		}
 		if (image.size > 5 * 1024 * 1024) {
 			return fail(400, { error: 'Image must be smaller than 5MB.' });
@@ -66,6 +68,7 @@ export const actions = {
 			token: process.env.BLOB_READ_WRITE_TOKEN
 		});
 		imageUrl = blob.url;
+		// console.log('Uploaded image URL:', imageUrl);
 
 		const activity = {
 			title: title,
