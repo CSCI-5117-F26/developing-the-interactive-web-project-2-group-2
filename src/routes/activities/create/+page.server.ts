@@ -52,7 +52,7 @@ export const actions = {
 		const image = formData.get('image');
 		let imageUrl: string | null = null;
 	
-		if (!image instanceof File && image.size > 0) {
+		if (image instanceof File && image.size > 0) {
 			if (!image.type.startsWith('image/')) {
 				return fail(400, { error: 'Invalid image type.' });
 			}
