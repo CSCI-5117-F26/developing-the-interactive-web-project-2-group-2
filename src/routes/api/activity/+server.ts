@@ -92,7 +92,6 @@ export async function POST({request}) {
     }
     const res = await db.addParticipants(activityId, participants2);
 
-    // TODO: Send push notifications to participants stating they have been added to activity
     if (res.modifiedCount > 0) {
         const message = `${creatorName} updated the list participants`;
 
