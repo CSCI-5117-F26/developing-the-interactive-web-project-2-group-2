@@ -21,7 +21,7 @@ export type Profile = {
     friends: ObjectId[],
     bucketlist: string[],
     bio: string,
-    image: File | null,     // profile picture I don't know what type yet
+    image: string | null,     // img store url of img
     accountId: ObjectId     // unqiue id of user account 
 }
 
@@ -32,7 +32,7 @@ export type Activity = {
     location: string,
     size: number,
     participants: FriendPreview[],
-    image: File | null,
+    image: string | null,
     scheduled: boolean,
     complete: boolean,
     creator: ObjectId,

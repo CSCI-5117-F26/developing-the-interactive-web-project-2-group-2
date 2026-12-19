@@ -69,16 +69,8 @@
 		</div>
         <label class="label">Description <textarea class="textarea" name='description'></textarea></label>
 		<div class="file">
-			<label class="file-label">
-        		<label class="label">Image <input class="file-input" type="file" name='image'/></label>
-				<span class="file-cta">
-					<!-- TODO: add icon for upload -->
-					<span class="file-icon">
-					  <i class="fas fa-upload"></i>
-					</span>
-					<span class="file-label"> Upload image </span>
-				</span>
-			</label>
+			<label class="label" for="act-img">Upload Activity Photo</label>
+				<input class="file-input" type="file" id="act-img" name="image" accept="image/*" />
 		</div>
         <button class="button">Create</button>
     </form>

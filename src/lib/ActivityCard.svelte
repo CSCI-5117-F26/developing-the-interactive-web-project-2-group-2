@@ -9,10 +9,14 @@
 <div class="card">
   <div class="card-image">
     <figure class="image is-4by3">
-      <img
-        src="https://bulma.io/assets/images/placeholders/1280x960.png"
-        alt="Placeholder image"
-      />
+      {#if activity.image}
+        <img src={activity.image} alt={`${activity.title} image`}/>
+      {:else}
+        <img
+          src="https://bulma.io/assets/images/placeholders/1280x960.png"
+          alt="Placeholder image"
+        />
+    {/if}
     </figure>
   </div>
   <div class="card-content">

@@ -1,5 +1,7 @@
 import type { Actions, PageServerLoad } from './$types';
-import { error, redirect } from '@sveltejs/kit';
+import { error, redirect, fail } from '@sveltejs/kit';
+import { put } from '@vercel/blob';
+import { env } from '$app/env/private';
 import { resolve } from '$app/paths';
 import * as db from '#lib/server/mongodb.server.ts';
 import { auth } from '#lib/auth.ts';
@@ -58,18 +60,34 @@ export const actions = {
 
         const formData = await request.formData();
         let modifiedActivity: any = {};
+        const image = formData.get('image');
+        if (!image || image.size === 0) {
+            return fail(400, { error: 'Please select an image to upload.' });
+        }
+        if (image.size > 5 * 1024 * 1024) {
+            return fail(400, { error: 'Image must be smaller than 5MB.' });
+        }
+        const blob = await put(`activities/${image.name}`, image, {
+            access: 'public',
+            addRandomSuffix: true,
+            token: process.env.BLOB_READ_WRITE_TOKEN // BLOB_READ_WRITE_TOKEN typically fails to load in SvelteKit because the @vercel/blob SDK defaults to reading process.env.BLOB_READ_WRITE_TOKEN (based on google search results), but it is actually stored in env.BLOB_READ_WRITE_TOKEN.
+        });
+        modifiedActivity.image = blob.url;
 
         for (const key of formData.keys()) {
-            console.log(key);
-            if (key == 'image' && formData.get(key).size == 0) {
-                // TODO: update image in db
-                console.log('update image to db');
-            } else if (key == 'size' && Number(formData.get(key)) != 0) {
-                modifiedActivity.size = Number(formData.get(key));
-            } else if (String(formData.get(key)) != '') {
-                modifiedActivity[key] = String(formData.get(key));
-                if (key == 'date') {
-                    modifiedActivity[key] = new Date(String(formData.get(key)));
+            if (key === 'image') {
+                continue;
+            }
+            const val = formData.get(key);
+            // console.log(key);
+
+            if (key === 'size' && Number(val) !== 0) {
+                modifiedActivity.size = Number(val);
+            }
+            else if (String(val) !== '') {
+                modifiedActivity[key] = String(val);
+                if (key === 'date') {
+                    modifiedActivity[key] = new Date(String(val));
                 }
             }
         }
