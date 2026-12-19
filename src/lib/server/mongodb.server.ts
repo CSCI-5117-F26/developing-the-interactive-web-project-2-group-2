@@ -187,6 +187,8 @@ export async function addParticipants(activityId: string, participants: FriendPr
         {_id: new ObjectId(activityId)},
         {$set: {participants: participants}}
     );
+
+    return res;
 }
 
 export async function getProfile(id: string) {
@@ -345,5 +347,5 @@ export async function deleteSubscription(userId: string) {
         return false;
     }
 
-    await subscriptions.deleteOne({userId: new ObjectId(userId)});
+    await subscriptions.deleteOne({_id: new ObjectId(userId)});
 }
