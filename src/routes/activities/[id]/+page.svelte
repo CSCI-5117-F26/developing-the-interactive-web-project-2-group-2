@@ -25,14 +25,19 @@
     function addFriend() {
         if (selectedFriendId == '') return;
 
+        console.log(selectedFriendId);
+
         const alreadyInList = participantsList.some((p) => p.id == selectedFriendId);
         if (alreadyInList) return;
 
         const friend = (availableFriends ?? []).find((f: any) => f.accountId.$oid == selectedFriendId);
+        console.log(friend);
         if (friend) {
             participantsList = [...participantsList, { id: friend.accountId, name: friend.name }];
             selectedFriendId = '';
         }
+
+        console.log(participantsList);
     }
 
     function removeFriend(id: string) {
@@ -66,6 +71,7 @@
     async function update() {
         // save participants list (participantsList)
         const url = '/api/activity';
+        console.log(participantsList);
 
         await fetch(url, {
             method: 'POST',
@@ -83,7 +89,7 @@
         };
     }
 
-    async function join() {         // TODO: remove request to join once labeled as participant
+    async function join() {
         const url = '/api/notifications/join';
         const res = await fetch(url, {
             method: 'POST',
@@ -98,6 +104,14 @@
             requestSent = true;
         }
     }
+    let imagePreview = $state(activity.image ?? '');
+	function updateImg(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (file) {
+			imagePreview = URL.createObjectURL(file);
+		} 
+	}
 </script>
 
 <div id='activityPage' class="section pt-4">
@@ -162,8 +176,24 @@
             <input type='hidden' name='editFlag' bind:value={editFlag}/>
             <input type="hidden" name="charmColor" value={charmColor} />
 		    <input type="hidden" name="charmEmoji" value={charmEmoji} />
-            <div class="field">
-                <label class="label">Image Upload <input class="input" type="file" name='image'/></label>
+            <div class="replace-image-container">
+                <div class="file">
+                    <label class="file-label">
+                        <input class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}>
+                        <span class="file-cta">
+                            <span class="file-label">
+                                <i class="fas fa-upload"></i>
+                                Replace image
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                {#if imagePreview}
+                    <div>
+                        <p class="label">Image Preview</p>
+                        <img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
+                    </div>
+                {/if}
             </div>
             <div>
                 <h1><label class="label">Title <input class="input" type="text" name='title' bind:value={activity.title}/></label></h1>

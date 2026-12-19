@@ -28,7 +28,6 @@
 	}
 
 	let imagePreview = $state('');
-
 	function updateImg(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
@@ -42,7 +41,6 @@
 </script>
 
 <!-- Creates new activity, DOES NOT schedule it! -->
-<!-- TODO: work on images -->
 <div class='new-activity stack'>
 	<div>
 		<h1>Create New Activity</h1>

@@ -56,19 +56,22 @@ export const actions = {
 
         const formData = await request.formData();
         let modifiedActivity: any = {};
+
         const image = formData.get('image');
-        if (!image || image.size === 0) {
-            return fail(400, { error: 'Please select an image to upload.' });
+        if (image instanceof File && image.size > 0) {
+            if (image.size > 5 * 1024 * 1024) {
+                return fail(400, { error: 'Image must be smaller than 5MB.' });
+            }
+            if (!image.type.startsWith('image/')) {
+                return fail(400, { error: 'Invalid image type.' });
+            }
+            const blob = await put(`activities/${image.name}`, image, {
+                access: 'public',
+                addRandomSuffix: true,
+                token: process.env.BLOB_READ_WRITE_TOKEN
+            });
+            modifiedActivity.image = blob.url;
         }
-        if (image.size > 5 * 1024 * 1024) {
-            return fail(400, { error: 'Image must be smaller than 5MB.' });
-        }
-        const blob = await put(`activities/${image.name}`, image, {
-            access: 'public',
-            addRandomSuffix: true,
-            token: process.env.BLOB_READ_WRITE_TOKEN // BLOB_READ_WRITE_TOKEN typically fails to load in SvelteKit because the @vercel/blob SDK defaults to reading process.env.BLOB_READ_WRITE_TOKEN (based on google search results), but it is actually stored in env.BLOB_READ_WRITE_TOKEN.
-        });
-        modifiedActivity.image = blob.url;
 
         for (const key of formData.keys()) {
             if (key === 'image') {
