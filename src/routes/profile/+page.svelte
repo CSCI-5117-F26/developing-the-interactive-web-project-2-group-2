@@ -58,7 +58,7 @@
 							<div class="card-content">
 								<a
 									class="title is-4"
-									href={resolve('/activities/create/[title]', { title: item })}
+									href={resolve('/activities/create?title=[title]', { title: item })}
 								>
 									{item}
 								</a>
