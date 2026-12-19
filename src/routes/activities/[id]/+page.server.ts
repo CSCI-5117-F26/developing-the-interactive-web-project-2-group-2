@@ -1,7 +1,7 @@
 import type { Actions, PageServerLoad } from './$types';
 import { error, redirect, fail } from '@sveltejs/kit';
 import { put } from '@vercel/blob';
-import { env } from '$app/env/private';
+// import { env } from '$app/env/private';
 import { resolve } from '$app/paths';
 import * as db from '#lib/server/mongodb.server.ts';
 import { auth } from '#lib/auth.ts';
