@@ -12,6 +12,7 @@
 	const items = $derived((profile?.bucketlist ?? []).slice().reverse());
 	let showEdit = $state(false);
 	let gridView = $state(true);
+    let newItem = $state('');
 </script>
 
 <div id="profile" class="stack">
@@ -37,7 +38,15 @@
 			+
 		</a>
 	</div>
-    
+
+    <form class="level-right" method="post" action="?/addBucketlist" use:enhance>
+        <div class="field has-addons">
+            <div class="control">
+                <input class="input" type="text" name="bucketlistInput" placeholder="Add bucket list item" bind:value={newItem} />
+            </div>
+            <div class="control"><button class="button is-primary">+</button></div>
+        </div>
+    </form>
 
 	{#if items.length == 0}
 		<p>No bucketlist items</p>
@@ -46,15 +55,7 @@
 			<div class={gridView ? 'grid' : 'stack'}>
 				{#each items as item}
 					<div class="cell">
-						<div class="card bucketlist-card">
-							<div class="card-image">
-								<figure class="image is-4by3">
-									<img
-										src="https://bulma.io/assets/images/placeholders/1280x960.png"
-										alt="Placeholder image"
-									/>
-								</figure>
-							</div>
+						<div class="card bucketlist-entry">
 							<div class="card-content">
 								<a
 									class="title is-4"
@@ -64,6 +65,10 @@
 								</a>
 							</div>
 							<footer class="card-footer">
+                                <form class="card-footer-item" method="post" action="?/toggleBucketlistPrivacy" use:enhance>
+									<input type="hidden" name="bucketlistText" value={item} />
+									<button class="button is-danger is-light is-small">Public</button>
+								</form>
 								<form class="card-footer-item" method="post" action="?/removeBucketlist" use:enhance>
 									<input type="hidden" name="bucketlistText" value={item} />
 									<button class="button is-danger is-light is-small">Remove</button>
