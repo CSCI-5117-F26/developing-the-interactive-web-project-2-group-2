@@ -16,10 +16,16 @@ type FriendPreview = {
     name: string,
 }
 
+type BucketlistItem = {
+    text: string,
+    isPublic: boolean,
+}
+
+
 export type Profile = {
     name: string,
     friends: ObjectId[],
-    bucketlist: string[],
+    bucketlist: BucketlistItem[],
     bio: string,
     image: string | null,     // img store url of img
     accountId: ObjectId     // unqiue id of user account 
@@ -290,30 +296,60 @@ export async function getBucketlist(limit=0, accountId: string) {
     return EJSON.serialize(bucketlist);
 }
 
-export async function addBucketlist(userAccId: string, bucketlistItem: string) {
+export async function addBucketlist(userAccId: string, bucketlistText: string) {
     if (!ObjectId.isValid(userAccId)) return false;
 
+    const trimText = bucketlistText.trim();
+    if (!trimText) return false;
+    
+    const bucketlistItem: BucketlistItem = {
+            text: trimText,
+            isPublic: true
+    }
     const userOID = new ObjectId(userAccId);
     const result = await profiles.updateOne(
-        { accountId: userOID },
-        { $addToSet: { bucketlist: bucketlistItem } }
+        { accountId: userOID,
+            "bucketlist.text": {$ne: trimText}
+         },
+        { $push: { bucketlist: bucketlistItem } }
     );
 
-    return result.matchedCount === 1;
+    return result.modifiedCount === 1;
 }
 
-export async function removeBucketlist(userAccId: string, bucketlistItem: string) {
+export async function removeBucketlist(userAccId: string, bucketlistText: string) {
     if (!ObjectId.isValid(userAccId)) return false;
 
     const userOID = new ObjectId(userAccId);
     
     const result = await profiles.updateOne(
         { accountId: userOID },
-        { $pull: { bucketlist: bucketlistItem } }
+        { $pull: { bucketlist: {text: bucketlistText} } }
     );
 
-    return result.matchedCount === 1;
+    return result.modifiedCount === 1;
 }
+
+export async function toggleBucketlistPrivacy(userAccId: string, bucketlistText: string) {
+    // not an atomic operation-- two queries to read then flip the boolean
+    if (!ObjectId.isValid(userAccId)) return false;
+
+	const userOID = new ObjectId(userAccId);
+	const profile = await profiles.findOne(
+		{ accountId: userOID, 'bucketlist.text': bucketlistText },
+        { projection: { bucketlist: 1 } }
+	);
+	const item = profile?.bucketlist?.find((entry) => entry.text === bucketlistText);
+	if (!item) return false;
+
+    const result = await profiles.updateOne(
+		{ accountId: userOID, 'bucketlist.text': bucketlistText },
+		{ $set: { 'bucketlist.$.isPublic': !item.isPublic } }
+	);
+
+	return result.modifiedCount === 1;
+}
+
 export async function addSubscription(subscription: PushSubscription, userId: string) {
     await subscriptions.updateOne(
         { endpoint: subscription.endpoint, userId: new ObjectId(userId) },

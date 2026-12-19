@@ -85,6 +85,28 @@ export const actions: Actions = {
         if (!success) {
             return fail(400, { message: "Failed to remove bucketlist item" });
         }
+    },
+
+    toggleBucketlistPrivacy: async ({request, locals}) => {
+        const formData = await request.formData();
+        const bucketlistText = String(formData.get("bucketlistText") ?? '').trim();
+        if (!locals.user?.id) {
+            redirect(303, '/signin');
+        }
+        const userAccId = locals.user.id;
+
+        if (!userAccId) {
+            return fail(400, { message: "Missing user account ID" });
+        }
+
+        if (!bucketlistText) {
+            return fail(400, { message: "Empty bucketlist item text" });
+        }
+
+        const success = await db.toggleBucketlistPrivacy(userAccId, bucketlistText);
+        if (!success) {
+            return fail(400, { message: "Failed to toggle bucketlist item privacy" });
+        }
     }
 };
 
