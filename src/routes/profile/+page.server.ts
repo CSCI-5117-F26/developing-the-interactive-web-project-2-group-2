@@ -103,9 +103,9 @@ export const actions: Actions = {
             return fail(400, { message: "Empty bucketlist item text" });
         }
 
-        const success = await db.removeBucketlist(userAccId, bucketlistText);
+        const success = await db.toggleBucketlistPrivacy(userAccId, bucketlistText);
         if (!success) {
-            return fail(400, { message: "Failed to remove bucketlist item" });
+            return fail(400, { message: "Failed to toggle bucketlist item privacy" });
         }
     }
 };

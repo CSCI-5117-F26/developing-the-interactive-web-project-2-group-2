@@ -59,18 +59,22 @@
 							<div class="card-content">
 								<a
 									class="title is-4"
-									href={resolve('/activities/create?title=[title]', { title: item })}
+									href={resolve('/activities/create?title=[title]', { title: item.text })}
 								>
-									{item}
+									{item.text}
 								</a>
 							</div>
 							<footer class="card-footer">
                                 <form class="card-footer-item" method="post" action="?/toggleBucketlistPrivacy" use:enhance>
-									<input type="hidden" name="bucketlistText" value={item} />
-									<button class="button is-danger is-light is-small">Public</button>
+									<input type="hidden" name="bucketlistText" value={item.text} />
+									<button class="button is-danger is-light is-small">
+                                        {#if item.isPublic} Public
+                                        {:else} Private
+                                        {/if}
+                                    </button>
 								</form>
 								<form class="card-footer-item" method="post" action="?/removeBucketlist" use:enhance>
-									<input type="hidden" name="bucketlistText" value={item} />
+									<input type="hidden" name="bucketlistText" value={item.text} />
 									<button class="button is-danger is-light is-small">Remove</button>
 								</form>
 							</footer>
