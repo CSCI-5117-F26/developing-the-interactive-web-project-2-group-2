@@ -3,6 +3,8 @@ import { ObjectId } from 'mongodb';
 import type { Actions, PageServerLoad } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
+import { put } from '@vercel/blob';
+
 
 export const load: PageServerLoad = async ({ request, url }) => {
 	const session = await auth.api.getSession({ headers: request.headers });
@@ -49,6 +51,20 @@ export const actions = {
 		
 		const image = formData.get('image');
 		// TODO: get image
+		let imageUrl: string | null = null;
+		if (!image || image.size === 0) {
+			return fail(400, { error: 'Select an image to upload.' });
+		}
+		if (image.size > 5 * 1024 * 1024) {
+			return fail(400, { error: 'Image must be smaller than 5MB.' });
+		}
+		const blob = await put(`activities/${image.name}`, image, {
+			access: 'public',
+			addRandomSuffix: true,
+			token: process.env.BLOB_READ_WRITE_TOKEN
+		});
+		imageUrl = blob.url;
+		// console.log('Uploaded activity image:', imageUrl);
 
 		const activity = {
 			title: title,
@@ -57,7 +73,7 @@ export const actions = {
 			location: location,
 			size: size,
 			participants: [],
-			image: null,
+			image: imageUrl,
 			scheduled: false,
 			complete: false,
 			creator: new ObjectId(session?.user.id),
