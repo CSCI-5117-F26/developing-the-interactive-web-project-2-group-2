@@ -71,7 +71,6 @@
     async function update() {
         // save participants list (participantsList)
         const url = '/api/activity';
-        console.log(participantsList);
 
         await fetch(url, {
             method: 'POST',

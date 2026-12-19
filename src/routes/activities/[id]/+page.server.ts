@@ -1,10 +1,19 @@
 import type { Actions, PageServerLoad } from './$types';
 import { error, redirect, fail } from '@sveltejs/kit';
 import { put } from '@vercel/blob';
-// import { env } from '$app/env/private';
 import { resolve } from '$app/paths';
 import * as db from '#lib/server/mongodb.server.ts';
 import { auth } from '#lib/auth.ts';
+import * as webpush from 'web-push';
+import { VAPID_PUBLIC } from '$app/env/public';
+import { VAPID_PRIVATE, VAPID_SUBJECT } from '$app/env/private';
+import { ObjectId } from 'mongodb';
+
+webpush.setVapidDetails(
+    VAPID_SUBJECT,
+    VAPID_PUBLIC,
+    VAPID_PRIVATE
+)
 
 export const load: PageServerLoad = async ({request, params}) => {
     const session = await auth.api.getSession({ headers: request.headers });
@@ -45,6 +54,32 @@ export const actions = {
         if (res == false) {
             error(400, 'Could not schedule task');
         }
+
+        const activity = await db.getActivity(id);
+        if (!activity) {error(404, 'Could not find activity');}
+        const creator = await db.getProfile(activity.creator.$oid);
+        if (!creator) {error(400, 'Could not find creator');}
+
+        let participantsIds: ObjectId[] = [];
+        for (const participant of activity.participants) {
+            participantsIds.push(new ObjectId(participant.id.$oid));
+        }
+
+        const message = `${creator.name} scheduled activity ${activity.title}`;
+        const subscriptionList = await db.getManySubscriptions(participantsIds);
+        if (subscriptionList.length > 0) {
+            for (const subscription of subscriptionList) {
+                try {
+                    await webpush.sendNotification(subscription.subscription, message);
+                } catch (err: any) {
+                    console.error('push failed', err.statusCode, err.body ?? err.message);
+                    if (err.statusCode === 410 || err.statusCode === 404) {
+                        await db.deleteSubscription(subscription._id.$oid);
+                    }
+                }
+            }
+        }
+
         redirect(303, resolve('/activities/[id]', {id: String(params.id)}));
     },
 
