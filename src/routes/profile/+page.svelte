@@ -59,7 +59,7 @@
 							<div class="card-content">
 								<a
 									class="title is-4"
-									href={resolve('/activities/create?title=[title]', { title: item.text })}
+									href={`${resolve('/activities/create')}?${new URLSearchParams({ title: item.text })}`}
 								>
 									{item.text}
 								</a>
