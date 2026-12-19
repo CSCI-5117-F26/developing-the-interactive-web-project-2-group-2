@@ -21,7 +21,7 @@ export type Profile = {
     friends: ObjectId[],
     bucketlist: string[],
     bio: string,
-    image: File | null,     // profile picture I don't know what type yet
+    image: string | null,     // img store url of img
     accountId: ObjectId     // unqiue id of user account 
 }
 
@@ -32,7 +32,7 @@ export type Activity = {
     location: string,
     size: number,
     participants: FriendPreview[],
-    image: File | null,
+    image: string | null,
     scheduled: boolean,
     complete: boolean,
     creator: ObjectId,
@@ -73,14 +73,41 @@ export async function getActivity(id: string) {
     return activity ? EJSON.serialize(activity) : null;
 }
 
-export async function getUpcomingActivities(limit=0, accountId: string) {
-    if (!ObjectId.isValid(accountId)) return [];
-    const oid = new ObjectId(accountId);
-    const filter: Record<string, unknown> = {
-        date: { $gte: new Date() },
-        $or: [{ creator: oid }, { "participants.id": oid }]
-    };
+function participantFilter(accountIds: string[]) {
+	if (accountIds.length === 0) return null;
+
+	const filter = [];
+	for (const accountId of accountIds) {
+		if (!ObjectId.isValid(accountId)) return null;
+		const oid = new ObjectId(accountId);
+		filter.push({
+			$or: [{ creator: oid }, { "participants.id": oid }]
+		});
+	}
+	return { $and: filter };
+}
+
+export async function getUpcomingActivities(limit=0, accountIds: string[]) {
+    const pFilter = participantFilter(accountIds);
+    if (!pFilter) return [];
+    let today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const filter = { scheduled: true, complete: false, date: { $gte: today }, ...pFilter };
     const results = activities.find(filter).sort({ date: 1 });
+    if (limit > 0) {
+        results.limit(limit);
+    }
+    const upcomingActivities = await results.toArray();
+    return EJSON.serialize(upcomingActivities);
+}
+
+export async function getPastActivities(limit=0, accountIds: string[]) {
+    const pFilter = participantFilter(accountIds);
+    const filter: Record<string, unknown> = {
+        date: { $lt: new Date() },
+        ...pFilter
+    };
+    const results = activities.find(filter).sort({ date: -1 });
     if (limit > 0) {
         results.limit(limit);
     }
@@ -98,25 +125,9 @@ export async function getNewActivities(limit=0, accountId: string) {
                    { date: { $gte: new Date() } }
             ]},
             { "participants.id": { $ne: oid } }],
-            creator: { $ne: accountId }
+            creator: { $ne: oid }
     };
     const results = activities.find(filter).sort({ date: 1 });
-    if (limit > 0) {
-        results.limit(limit);
-    }
-
-    const pastActivities = await results.toArray();
-    return EJSON.serialize(pastActivities);
-}
-
-export async function getPastActivities(limit=0, accountId: string) {
-    if (!ObjectId.isValid(accountId)) return [];
-    const oid = new ObjectId(accountId);
-    const filter: Record<string, unknown> = {
-        date: { $lt: new Date() },
-        $or: [{ creator: oid }, { "participants.id": oid }]
-    };
-    const results = activities.find(filter).sort({ date: -1 });
     if (limit > 0) {
         results.limit(limit);
     }

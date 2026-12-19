@@ -26,6 +26,19 @@
 	function removeFriendActivity(id: string) {
 		participantsList = participantsList.filter((p) => p.id != id);
 	}
+
+	let imagePreview = $state('');
+
+	function updateImg(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (file) {
+			imagePreview = URL.createObjectURL(file);
+		} 
+		else {
+			imagePreview = '';
+		}
+	}
 </script>
 
 <!-- Creates new activity, DOES NOT schedule it! -->
@@ -70,17 +83,28 @@
         <label class="label">Description <textarea class="textarea" name='description'></textarea></label>
 		<div class="file">
 			<label class="file-label">
-        		<label class="label">Image <input class="file-input" type="file" name='image'/></label>
+				<input class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}/>
 				<span class="file-cta">
-					<!-- TODO: add icon for upload -->
-					<span class="file-icon">
-					  <i class="fas fa-upload"></i>
+					<span class="file-label">
+						<i class="fas fa-upload"></i>
+						Upload image
 					</span>
-					<span class="file-label"> Upload image </span>
 				</span>
-			</label>
+			</label>		
 		</div>
-        <button class="button">Create</button>
+		{#if imagePreview}
+			<div>
+				<p class="label">Image Preview</p>
+				<img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
+			</div>
+		{/if}
+        <button class="button">Create Activity</button>
     </form>
 </div>
+
+<style>
+    .image-preview {
+        width: 25%;
+    }
+</style>
 

@@ -116,9 +116,14 @@
     </div>
     <div id='activityInfo' class='box'>
         {#if editFlag == false}
-        <div  id='mediaColumn' class='has-text-centered'>
-            <p>Image here</p>
-            <!-- TODO: add image here -->
+        <div id='mediaColumn' class='has-text-centered'>
+            {#if activity.image}
+                <figure class='image'>
+                    <img class='act-img' src={activity.image} alt={`${activity.title} image`}/>
+                </figure>
+            {:else}
+                <p class='has-text-grey'>No image available</p>
+            {/if}
             {#if activity.scheduled == false}
                 {#if userId == activity.creator.$oid}
                 <form method='POST' action='?/scheduled' use:enhance>
