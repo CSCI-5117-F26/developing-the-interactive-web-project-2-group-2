@@ -34,8 +34,8 @@
 		align-items: center;
 		gap: 0.6rem;
 		padding: var(--small-gap);
-		/* background: var(--color-box); */
-		border: var(--border);
+		background: var(--charm-box);
+		border: var(--charm-border);
 	}
 
 	.option input {

@@ -14,8 +14,8 @@
 		width: var(--size);
 		height: var(--size);
 		overflow: hidden;
-		background: var(--color-box);
-		border: var(--border);
+		background: var(--charm-pink);
+		border: var(--charm-border);
 		border-radius: 50%;
 	}
 

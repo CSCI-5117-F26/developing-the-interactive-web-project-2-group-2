@@ -1,5 +1,4 @@
 <script lang="ts">
-	import './layout.css';
 	import '#lib/styles.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import Header from '#lib/Header.svelte';
@@ -28,7 +27,9 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
 </svelte:head>
 
-<Header loggedIn={Boolean(data.user)} />
+{#if data.user}
+	<Header loggedIn={true} />
+{/if}
 
 <main>
 	{@render children()}

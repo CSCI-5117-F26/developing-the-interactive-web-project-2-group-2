@@ -64,7 +64,6 @@
         <label class="label">Date <input class="input" type="date" name="date" min={today}> </label>
         <label class="label">Location <input class="input" type='text' name='location'></label>
         <label class="label">Number of participants <input class="input" type="number" name='size'></label>
-        <!-- TODO: allow users to enter multiple users' names -->
         <div>
 			<label class="label">
 				Participants
