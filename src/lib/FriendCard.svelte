@@ -42,4 +42,12 @@
         background-color: lightgray;
         padding: 1em;
     }
+
+    a {
+	color: var(--charm-hot-pink); 
+    }
+
+    a:hover {
+        color: #ff2ea6;
+    }
 </style>
