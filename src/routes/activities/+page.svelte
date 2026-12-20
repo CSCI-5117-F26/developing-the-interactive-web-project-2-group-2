@@ -1,5 +1,6 @@
 <script lang='ts'>
     import ActivityCard from "#lib/ActivityCard.svelte";
+    import Search from '@lucide/svelte/icons/Search';
     import { goto } from '$app/navigation';
     import {resolve} from '$app/paths';
 
@@ -19,7 +20,6 @@
             <form method="GET" action="/activities">
                 <div class="field has-addons">
                     <div class="control is-expanded">
-                        <!-- TODO: add search icon -->
                         <input
                             class="input"
                             type="search"
@@ -29,7 +29,7 @@
                         />
                     </div>
                     <div class="control">
-                        <button class="button is-primary" type="submit">Search</button>
+                        <button class="button is-primary" type="submit">Search <Search /></button>
                     </div>
                 </div>
             </form>
