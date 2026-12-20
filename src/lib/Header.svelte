@@ -97,6 +97,6 @@
 		justify-content: space-between;
 		margin: var(--med-gap);
 		padding: var(--small-gap) var(--med-gap);
-		/*border: var(--border);*/
+		border: var(--charm-border);
 	}
 </style>

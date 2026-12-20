@@ -39,7 +39,7 @@
     }
 
     #card {
-        background-color: lightgray;
+        background-color: var(--charm-box);
         padding: 1em;
     }
 
