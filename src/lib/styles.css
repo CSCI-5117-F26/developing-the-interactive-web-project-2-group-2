@@ -3,9 +3,7 @@
     --charm-lime: #e0ffc8;
     --charm-blue:#dff4fe;
 	--charm-hot-pink: #e649a2;
-	--charm-dark-blue: #b6e8ff;
 	--charm-yellow: #fff394;
-	--charm-purple: #c59cff;
 	--charm-black: #2b1d3d;
 	--charm-box: #fffdf9;
 	--charm-border: 2px solid #2b1d3d;
@@ -18,17 +16,7 @@
 	--bulma-link: #e22bba !important;
     --bulma-body-family: 'Noto Sans', sans-serif;
 }
-/* 
-TODOs:
-- add indv page styling
-- add stickers & icons
-- change splash page 
-- swap some buttons modifiers
-- change the is-primary button color I dont love it
-- dashboard header styling
-- fix the logo (just get rid of the title?)
- */
- 
+
 body{
     background-color: var(--charm-blue);
 }
@@ -80,6 +68,13 @@ a.navbar-item:hover {
 	border: var(--charm-border) !important;
 	border-radius: 4px !important;
 	box-shadow: var(--charm-shadow) !important;
+    overflow: hidden;
+}
+
+.card-image,
+.card-image img,
+.card-content {
+	border-radius: 0 !important;
 }
 
 .button {
@@ -120,7 +115,7 @@ a.navbar-item:hover {
 .input,
 .textarea,
 .select select {
-	background-color: #ffffff;
+	background-color: var(--charm-box) !important;
 	color: var(--charm-ink) !important;
 	border: var(--charm-border) !important;
 	border-radius: 4px !important;
@@ -130,4 +125,18 @@ a.navbar-item:hover {
 .tag {
 	border: 1.5px solid var(--charm-ink);
 	font-weight: 700;
+    background-color: var(--charm-pink) !important;
+}
+
+.tag.is-info{
+    background-color: var(--charm-lime) !important;
+}
+
+body .has-text-success{
+    color: var(--charm-black) !important;
+    background-color: var(--charm-lime);
+    border: var(--charm-border);
+	border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    width: fit-content;
 }
