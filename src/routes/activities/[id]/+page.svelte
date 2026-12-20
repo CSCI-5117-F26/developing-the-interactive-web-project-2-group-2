@@ -167,7 +167,6 @@
                 {/if}
             </div>
             <div id='details' class='tags mb-4'>
-                <!-- TODO: CSS change to pill buttons -->
                 {#if activity.date != null}
                     <span  class='tag is-info'>
                         {new Date(activity.date.$date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}

@@ -70,7 +70,6 @@
 					class="button {isSubscribed ? 'is-success' : ''}"
 					onclick={enableNotifications}
 					// could make it so disabled={isSubscribed}
-					// TODO add notifications page nav or put that in profile?
 					id="notificationButton"
 				>
 					{isSubscribed ? 'Notifications On ✓' : 'Notifications'}
