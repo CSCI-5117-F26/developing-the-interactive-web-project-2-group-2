@@ -1,5 +1,6 @@
 <script lang='ts'>
     import FriendCard from "#lib/FriendCard.svelte";
+    import Search from '@lucide/svelte/icons/Search';
     import { goto } from '$app/navigation';
     import {resolve} from '$app/paths';
 
@@ -29,12 +30,11 @@
         <div id='search'>
             <div class="field has-addons">
                 <div class="control is-expanded">
-                    <!-- TODO: add search icon -->
                     <input class="input" type="search" placeholder="Search..." bind:value={search}
                     onkeydown={(e) => { if (e.key === 'Enter') searchFriend(); }}>
                 </div>
                 <div class="control">
-                    <button class="button is-primary" type="submit" onclick={()=>{searchFriend()}}>Search</button>
+                    <button class="button is-primary" type="submit" onclick={()=>{searchFriend()}}>Search <Search /></button>
                 </div>
               </div>
         </div>
