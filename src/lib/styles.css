@@ -139,8 +139,18 @@ button, .button {
 	border: var(--charm-border) !important;
 }
 
+/* 
+Idk if I like these
 .button.is-primary:hover {
 	background-color: #ff2ea6 !important;
+}
+
+.button.is-warning {
+    background-color: var(--charm-warning) !important;
+} */
+
+.button.is-danger {
+    background-color: var(--charm-danger) !important;
 }
 
 .input,
