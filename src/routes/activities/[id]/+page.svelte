@@ -2,6 +2,7 @@
     import FriendCard from '#lib/FriendCard.svelte';
     import Charm from '#lib/Charm.svelte';
     import EditableCharm from '#lib/EditableCharm.svelte';
+    import defaultActivityImg from '#lib/assets/default_activity_img.jpg';
     import { enhance } from '$app/forms';
     import { onMount } from 'svelte';
     import { goto, refreshAll } from '$app/navigation';
@@ -104,7 +105,7 @@
             requestSent = true;
         }
     }
-    let imagePreview = $state(activity.image ?? '');
+    let imagePreview = $state(activity.image || defaultActivityImg);
 	function updateImg(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
@@ -139,13 +140,9 @@
     <div id='activityInfo' class='box'>
         {#if editFlag == false}
         <div id='mediaColumn' class='has-text-centered'>
-            {#if activity.image}
-                <figure class='image'>
-                    <img class='act-img' src={activity.image} alt={`${activity.title} image`}/>
-                </figure>
-            {:else}
-                <p class='has-text-grey'>No image available</p>
-            {/if}
+            <figure class="image">
+                <img class="act-img" src={activity.image || defaultActivityImg} alt={`${activity.title} image`} />
+            </figure>
             {#if activity.scheduled == false}
                 {#if userId == activity.creator.$oid}
                 <form method='POST' action='?/scheduled' use:enhance>

@@ -1,6 +1,7 @@
 <script lang='ts'>
     import {resolve} from '$app/paths';
     import Charm from './Charm.svelte';
+    import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
 
     let props = $props();
     let activity = $derived(props.activity);
@@ -9,14 +10,7 @@
 <div class="card">
   <div class="card-image">
     <figure class="image is-4by3">
-      {#if activity.image}
-        <img src={activity.image} alt={`${activity.title} image`}/>
-      {:else}
-        <img
-          src="https://bulma.io/assets/images/placeholders/1280x960.png"
-          alt="Placeholder image"
-        />
-    {/if}
+      <img src={activity.image || defaultActivityImg} alt={`${activity.title} image`} />
     </figure>
   </div>
   <div class="card-content">
