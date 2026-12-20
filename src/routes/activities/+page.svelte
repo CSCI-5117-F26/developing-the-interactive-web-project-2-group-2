@@ -1,6 +1,6 @@
 <script lang='ts'>
     import ActivityCard from "#lib/ActivityCard.svelte";
-    import Search from '@lucide/svelte/icons/Search';
+    import Search from '@lucide/svelte/icons/search';
     import { goto } from '$app/navigation';
     import {resolve} from '$app/paths';
 

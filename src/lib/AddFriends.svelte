@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Search from '@lucide/svelte/icons/Search';
+	import Search from '@lucide/svelte/icons/search';
 
 	let { form }: { form?: Record<string, any> | null } = $props();
 

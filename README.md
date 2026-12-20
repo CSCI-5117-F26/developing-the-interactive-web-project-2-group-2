@@ -30,7 +30,7 @@ Which (if any) device integration(s) does your app support?
 
 Which (if any) progressive web app feature(s) does your app support?
 
-* ...
+* Push notifications
 
 
 
