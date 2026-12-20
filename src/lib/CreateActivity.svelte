@@ -38,6 +38,8 @@
 			imagePreview = '';
 		}
 	}
+	let today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
 </script>
 
 <!-- Creates new activity, DOES NOT schedule it! -->
@@ -51,7 +53,7 @@
 		<input type="hidden" name="charmEmoji" value={charmEmoji} />
 		<input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
         <label class="label">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
-        <label class="label">Date <input class="input" type="date" name='date'></label>
+        <label class="label">Date <input class="input" type="date" name="date" min={today}> </label>
         <label class="label">Location <input class="input" type='text' name='location'></label>
         <label class="label">Number of participants <input class="input" type="number" name='size'></label>
         <!-- TODO: allow users to enter multiple users' names -->
