@@ -2,7 +2,7 @@
     import FriendCard from '#lib/FriendCard.svelte';
     import Charm from '#lib/Charm.svelte';
     import EditableCharm from '#lib/EditableCharm.svelte';
-    import defaultActivityImg from '#lib/assets/default_activity_img.jpg';
+    import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
     import { enhance } from '$app/forms';
     import { onMount } from 'svelte';
     import { goto, refreshAll } from '$app/navigation';
