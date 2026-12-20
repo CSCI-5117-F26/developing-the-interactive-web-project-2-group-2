@@ -10,6 +10,23 @@
 </script>
 
 <div id='dashboard'>
+    <div id='pastCharms'>
+        <div class="level">
+            <div class="level-left">
+                <h1 class="subtitle level-item">Your Charms</h1>
+            </div>
+            <div class="level-right">
+                <button class="button level-item" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
+                <button class="button level-item" onclick={()=>{goto(resolve('/activities/create'))}}>Create New Event</button>
+            </div>
+            
+        </div>
+        {#if pastActivities.length != 0}
+            <CharmDisplay activities={pastActivities}></CharmDisplay>
+        {:else}
+            <p>Attend events to collect charms!</p>
+        {/if}
+    </div>
     <div id='friends'>
         <div id='friendsList'>
             <a href={resolve('/friends')}><h1 class="subtitle">Your Friends</h1></a>
@@ -23,8 +40,6 @@
                 <p>No friends added yet!</p>
             {/if}
         </div>
-        <button class="button" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
-        <button class="button" onclick={()=>{goto(resolve('/activities/create'))}}>Create New Event</button>
     </div>
     <div id='activities'>
         <div id='upcoming'>
@@ -49,14 +64,6 @@
                 </div>
             {:else}
                 <p>No new activities</p>
-            {/if}
-        </div>
-        <div id='pastCharms'>
-            <h1 class="subtitle">Your Charms</h1>
-            {#if pastActivities.length != 0}
-               <CharmDisplay activities={pastActivities}></CharmDisplay>
-            {:else}
-                <p>Attend events to collect charms!</p>
             {/if}
         </div>
     </div>
