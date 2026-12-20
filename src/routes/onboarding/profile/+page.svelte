@@ -12,6 +12,7 @@
 <div id='onboarding'>
     <div>
         <ProfileForm {profile} />
+        <button class="button is-primary" onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
     </div>
     <div>
         <h1 class="label">Bucketlist</h1>
@@ -40,7 +41,6 @@
             {/if}
         {/if}
     </div>
-    <button class="button is-primary" onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
 </div>
 
 <style>
