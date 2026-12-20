@@ -1,6 +1,6 @@
 <script lang='ts'>
     import FriendCard from "#lib/FriendCard.svelte";
-    import Search from '@lucide/svelte/icons/Search';
+    import Search from '@lucide/svelte/icons/search';
     import { goto } from '$app/navigation';
     import {resolve} from '$app/paths';
 
