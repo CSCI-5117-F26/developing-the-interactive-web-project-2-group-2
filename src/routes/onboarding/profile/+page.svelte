@@ -11,7 +11,7 @@
 
 <div id='onboarding'>
     <div>
-        <ProfileForm/>
+        <ProfileForm {profile} />
     </div>
     <div>
         <h1 class="label">Bucketlist</h1>

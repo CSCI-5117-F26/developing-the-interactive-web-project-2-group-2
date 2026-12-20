@@ -211,6 +211,15 @@ export async function createProfile(profile: Profile) {
 
 export async function editProfile(modifiedProfile: any, id: string) {
     const res = await profiles.updateOne({accountId: new ObjectId(id)}, {$set: modifiedProfile});
+
+    if ('name' in modifiedProfile) {
+        await activities.updateMany(
+            {},
+            {$set: {"participants.$[elem].name": modifiedProfile.name}},
+            {arrayFilters: [{"elem.id": new ObjectId(id)}]}
+        )
+    }
+
     return res.modifiedCount == 1 && res.matchedCount == 1;
 }
 

@@ -4,7 +4,13 @@ import type { Actions } from './$types';
 import { error, redirect } from '@sveltejs/kit';
 
 export async function load({request}) {
-    let activities = await db.getNewActivities(8);
+    const session = await auth.api.getSession({headers: request.headers});
+    const userId = session?.user.id;
+    if (!userId) {
+        error(400, 'User not found');
+    }
+
+    let activities = await db.getNewActivities(8, userId);
     return {activities: activities};
 }
 
