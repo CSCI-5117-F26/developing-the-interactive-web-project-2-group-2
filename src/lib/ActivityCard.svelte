@@ -42,7 +42,7 @@
         <br />
         {#if activity.date != null}
           <time datetime={activity.date.$date}>
-              {new Date(activity.date.$date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}
+              {new Date(activity.date.$date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
           </time>
       {/if}
     </div>

@@ -1,5 +1,6 @@
 <script lang='ts'>
     import {enhance} from "$app/forms";
+	import { onMount } from "svelte";
 	import EditableCharm from "./EditableCharm.svelte";
 	import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from "./EditableCharm.svelte";
 
@@ -38,8 +39,13 @@
 			imagePreview = '';
 		}
 	}
-	let today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-
+	let today = $state('');
+	let timezone = $state('');
+	onMount(() => {
+		let now = new Date();
+		today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+		timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	});
 </script>
 
 <!-- Creates new activity, DOES NOT schedule it! -->
@@ -52,6 +58,7 @@
 		<input type="hidden" name="charmColor" value={charmColor} />
 		<input type="hidden" name="charmEmoji" value={charmEmoji} />
 		<input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
+		<input type="hidden" name="timezone" value={timezone} />
         <label class="label">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
         <label class="label">Date <input class="input" type="date" name="date" min={today}> </label>
         <label class="label">Location <input class="input" type='text' name='location'></label>
