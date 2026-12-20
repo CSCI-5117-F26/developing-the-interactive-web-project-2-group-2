@@ -40,11 +40,11 @@
     <div class="content">
         {activity.description}
         <br />
-        <time datetime="2016-1-1">    
-            {#if activity.date != null}
-                {activity.date.$date}
-            {/if}
-        </time>
+        {#if activity.date != null}
+          <time datetime={activity.date.$date}>
+              {new Date(activity.date.$date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}
+          </time>
+      {/if}
     </div>
   </div>
 </div>

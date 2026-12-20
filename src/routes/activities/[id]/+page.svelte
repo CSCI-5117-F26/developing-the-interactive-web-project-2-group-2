@@ -111,6 +111,8 @@
 			imagePreview = URL.createObjectURL(file);
 		} 
 	}
+
+    let today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 </script>
 
 <div id='activityPage' class="section pt-4">
@@ -221,7 +223,7 @@
                     </ul>
                 </div>
                 <div id='details'  class="field is-grouped is-grouped-multiline mb-4">
-                    <label class="label mr-3">Date <input class="input" type="date" name='date' bind:value={dateString}/></label>
+                    <label class="label mr-3">Date <input class="input" type="date" name='date' min={today} bind:value={dateString}/></label>
                     <label class="label mr-3">Location <input class="input" type="text" name='location' bind:value={activity.location}/></label>
                     <label class="label">Size <input class="input" type="number" name='size' bind:value={activity.size}></label>
                 </div>

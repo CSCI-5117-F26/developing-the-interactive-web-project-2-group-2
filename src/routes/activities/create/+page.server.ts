@@ -23,11 +23,9 @@ export const actions = {
 			return fail(400, 'Bad Input');
 		}
 
-		let date = null;
 		let formDate = formData.get('date');
-
 		if (formDate) {
-			date = String(formDate);
+			let date = String(formDate);
 			let today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 			if (date.length !== 10 || date[4] !== '-' || date[7] !== '-' || date < today) {
 				return fail(400, { error: 'Date must be today or a future date.' });
