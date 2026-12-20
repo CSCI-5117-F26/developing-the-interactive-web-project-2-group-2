@@ -5,7 +5,6 @@
 </script>
 
 <div class="card" id='landing'>
-	<!-- TODO: make it not a card and more fun!! -->
 	<h1 class="title">Charms</h1>
 	<div class="card-image">
 		<figure class="image">

@@ -38,8 +38,12 @@
         display: flex;
     }
 
+    h1 {
+        font-size: 1.5rem !important;
+    }
+
     #card {
-        background-color: lightgray;
+        background-color: var(--charm-box);
         padding: 1em;
     }
 

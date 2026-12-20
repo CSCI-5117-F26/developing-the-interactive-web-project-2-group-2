@@ -32,7 +32,7 @@
 
 <style>
     .activity {
-        background-color: lightgray;
+        background-color: var(--charm-box);
     }
 
     .input, .container  {
