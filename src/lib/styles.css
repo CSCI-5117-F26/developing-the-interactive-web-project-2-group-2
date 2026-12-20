@@ -1,0 +1,133 @@
+:root {
+	--charm-pink: #ffddf2;
+    --charm-lime: #e0ffc8;
+    --charm-blue:#dff4fe;
+	--charm-hot-pink: #e649a2;
+	--charm-dark-blue: #b6e8ff;
+	--charm-yellow: #fff394;
+	--charm-purple: #c59cff;
+	--charm-black: #2b1d3d;
+	--charm-box: #fffdf9;
+	--charm-border: 2px solid #2b1d3d;
+	--charm-shadow: 4px 4px 0px #2b1d3d;
+
+	/* override Bulma */
+	--bulma-body-background-color:  var(--charm-blue) !important;
+	--bulma-body-color: var(--charm-black) !important;
+	--bulma-primary: var(--charm-hot-pink) !important;
+	--bulma-link: #e22bba !important;
+    --bulma-body-family: 'Noto Sans', sans-serif;
+}
+/* 
+TODOs:
+- add indv page styling
+- add stickers & icons
+- change splash page 
+- swap some buttons modifiers
+- change the is-primary button color I dont love it
+- dashboard header styling
+- fix the logo (just get rid of the title?)
+ */
+ 
+body{
+    background-color: var(--charm-blue);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+	font-family: 'Noto Sans', sans-serif;
+}
+
+h1,
+.title {
+	font-family: 'Bitcount Grid Double', monospace;
+	letter-spacing: 0.04em;
+	color: var(--charm-ink);
+    font-weight: 500;
+}
+
+nav.navbar {
+	background: linear-gradient(90deg, var(--charm-yellow) 0%, var(--charm-lime) 50%,  var(--charm-pink) 100%);
+	border: var(--charm-border);
+    padding: 0.4rem 0.75rem;
+	box-shadow: var(--charm-shadow);
+    font-family: 'Bitcount Grid Double', monospace;
+	font-size: 1.15rem;
+	border-radius: 6px;
+    color: var(--charm-ink);
+}
+
+.navbar-item {
+	font-weight: 500;
+}
+
+.navbar-item:hover {
+	background-color: transparent !important;
+}
+
+a.navbar-item:hover {
+	text-decoration: underline wavy var(--charm-hot-pink);
+}
+
+.box,
+.card {
+    /* theres a bajillion importants from here on out but theyre needed to override bulma and make our site look more chopped (intentionally ofc)*/
+	background-color: var(--charm-box) !important;
+	color: var(--charm-ink) !important;
+	border: var(--charm-border) !important;
+	border-radius: 4px !important;
+	box-shadow: var(--charm-shadow) !important;
+}
+
+.button {
+	background-color: var(--charm-yellow) !important;
+	color: var(--charm-ink);
+	border: var(--charm-border) !important;
+	border-radius: 4px !important;
+	font-weight: 700 !important;
+	box-shadow: 2px 2px 0px var(--charm-ink) !important;
+	transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.button:hover {
+	background-color: var(--charm-lime) !important;
+	color: var(--charm-ink);
+	transform: translate(-1px, -1px);
+	box-shadow: 3px 3px 0px var(--charm-ink) !important;
+}
+
+/* TODO: add different styling for is-primary is-success is-danger and is-warning */
+
+.button:active {
+	transform: translate(2px, 2px);
+	box-shadow: 0px 0px 0px var(--charm-ink);
+}
+
+.button.is-primary {
+	background-color: var(--charm-hot-pink) !important;
+	color: #ffffff !important;
+    transform: none;
+	border: var(--charm-border) !important;
+}
+
+.button.is-primary:hover {
+	background-color: #ff2ea6 !important;
+}
+
+.input,
+.textarea,
+.select select {
+	background-color: #ffffff;
+	color: var(--charm-ink) !important;
+	border: var(--charm-border) !important;
+	border-radius: 4px !important;
+	box-shadow: inset 2px 2px 0px rgba(43, 29, 61, 0.1) !important;
+}
+
+.tag {
+	border: 1.5px solid var(--charm-ink);
+	font-weight: 700;
+}
