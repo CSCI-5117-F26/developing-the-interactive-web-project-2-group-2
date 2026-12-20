@@ -35,7 +35,7 @@ main {
 	width: 100%;
 	max-width: var(--page-width);
 	margin: 0 auto;
-	padding: var(--big-gap) var(--med-gap);
+	padding: var(--big-gap) 3rem;
 }
 
 p {

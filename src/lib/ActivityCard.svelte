@@ -32,7 +32,9 @@
     </div>
 
     <div class="content">
+      <p>
         {activity.description}
+      </p>
         <br />
         {#if activity.date != null}
           <time datetime={activity.date.$date}>
@@ -42,3 +44,28 @@
     </div>
   </div>
 </div>
+
+<style>
+
+.card {
+  min-width: 20rem;
+  max-width: 30rem;
+  height: 30rem;
+}
+
+.card h1 {
+  max-width: 15ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.content p {
+  max-width: 40ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;  
+  overflow: hidden;
+}
+
+</style>

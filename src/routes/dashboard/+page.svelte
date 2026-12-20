@@ -19,7 +19,6 @@
                 <button class="button level-item" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
                 <button class="button level-item" onclick={()=>{goto(resolve('/activities/create'))}}>Create New Event</button>
             </div>
-            
         </div>
         {#if pastActivities.length != 0}
             <CharmDisplay activities={pastActivities}></CharmDisplay>
@@ -29,7 +28,9 @@
     </div>
     <div id='friends'>
         <div id='friendsList'>
-            <a href={resolve('/friends')}><h1 class="subtitle">Your Friends</h1></a>
+            <div class="level">
+                <a href={resolve('/friends')}><h1 class="subtitle">Your Friends</h1></a>
+            </div>
             {#if friends.length != 0}
                 <div class='preview'>
                     {#each friends as friend}
@@ -43,7 +44,9 @@
     </div>
     <div id='activities'>
         <div id='upcoming'>
-            <a href={resolve('/activities?filter=upcoming')}><h1 class="subtitle">Upcoming Activities</h1></a>
+            <div class="level">
+                <a href={resolve('/activities?filter=upcoming')}><h1 class="subtitle">Upcoming Activities</h1></a>
+            </div>
             {#if upcomingActivities.length != 0}
                 <div class='preview'>
                     {#each upcomingActivities as activity}
@@ -55,7 +58,9 @@
             {/if}
         </div>
         <div id='new'>
-            <a href={resolve('/activities?filter=new')}><h1 class="subtitle">New Activities</h1></a>
+            <div class="level">
+                <a href={resolve('/activities?filter=new')}><h1 class="subtitle">New Activities</h1></a>  
+            </div>
             {#if newActivities.length != 0}
                 <div class='preview'>
                     {#each newActivities as activity}
@@ -79,4 +84,9 @@
         display: flex;
         gap: 1em;
     }
+
+    p {
+        margin-bottom: 2rem;
+    }
+    
 </style>
