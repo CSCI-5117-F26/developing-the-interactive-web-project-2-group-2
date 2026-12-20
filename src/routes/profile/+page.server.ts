@@ -10,7 +10,7 @@ import { redirect } from "@sveltejs/kit";
 export const load: PageServerLoad = async ({ request, locals }) => {
     if (!locals.user) redirect(303, '/signin');
     const uid = locals.user.id;
-    const pastActivities = await db.getPastActivities(0, uid);
+    const pastActivities = await db.getPastActivities(0, [uid]);
     const profile = await db.getProfile(uid);
     return {profile, pastActivities};
 };
@@ -84,6 +84,28 @@ export const actions: Actions = {
         const success = await db.removeBucketlist(userAccId, bucketlistText);
         if (!success) {
             return fail(400, { message: "Failed to remove bucketlist item" });
+        }
+    },
+
+    toggleBucketlistPrivacy: async ({request, locals}) => {
+        const formData = await request.formData();
+        const bucketlistText = String(formData.get("bucketlistText") ?? '').trim();
+        if (!locals.user?.id) {
+            redirect(303, '/signin');
+        }
+        const userAccId = locals.user.id;
+
+        if (!userAccId) {
+            return fail(400, { message: "Missing user account ID" });
+        }
+
+        if (!bucketlistText) {
+            return fail(400, { message: "Empty bucketlist item text" });
+        }
+
+        const success = await db.toggleBucketlistPrivacy(userAccId, bucketlistText);
+        if (!success) {
+            return fail(400, { message: "Failed to toggle bucketlist item privacy" });
         }
     }
 };

@@ -2,7 +2,9 @@
     import FriendCard from '#lib/FriendCard.svelte';
     import Charm from '#lib/Charm.svelte';
     import EditableCharm from '#lib/EditableCharm.svelte';
+    import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
     import { enhance } from '$app/forms';
+    import { onMount } from 'svelte';
     import { goto, refreshAll } from '$app/navigation';
     import {resolve} from '$app/paths';
     import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from '#lib/EditableCharm.svelte';
@@ -103,7 +105,7 @@
             requestSent = true;
         }
     }
-    let imagePreview = $state(activity.image ?? '');
+    let imagePreview = $state(activity.image || defaultActivityImg);
 	function updateImg(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
@@ -111,7 +113,15 @@
 			imagePreview = URL.createObjectURL(file);
 		} 
 	}
-</script>
+
+	let today = $state('');
+	let timezone = $state('');
+	onMount(() => {
+		let now = new Date();
+		today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+		timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	});
+    </script>
 
 <div id='activityPage' class="section pt-4">
     <div id='topRowButtons' class='mb-5'>
@@ -130,13 +140,9 @@
     <div id='activityInfo' class='box'>
         {#if editFlag == false}
         <div id='mediaColumn' class='has-text-centered'>
-            {#if activity.image}
-                <figure class='image'>
-                    <img class='act-img' src={activity.image} alt={`${activity.title} image`}/>
-                </figure>
-            {:else}
-                <p class='has-text-grey'>No image available</p>
-            {/if}
+            <figure class="image">
+                <img class="act-img" src={activity.image || defaultActivityImg} alt={`${activity.title} image`} />
+            </figure>
             {#if activity.scheduled == false}
                 {#if userId == activity.creator.$oid}
                 <form method='POST' action='?/scheduled' use:enhance>
@@ -163,7 +169,9 @@
             <div id='details' class='tags mb-4'>
                 <!-- TODO: CSS change to pill buttons -->
                 {#if activity.date != null}
-                    <span  class='tag is-info'>{activity.date.$date}</span>
+                    <span  class='tag is-info'>
+                        {new Date(activity.date.$date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+                    </span>
                 {/if}
                 <span class='tag'>{activity.location}</span>
                 <span class='tag'>{activity.size}</span>
@@ -175,6 +183,7 @@
             <input type='hidden' name='editFlag' bind:value={editFlag}/>
             <input type="hidden" name="charmColor" value={charmColor} />
 		    <input type="hidden" name="charmEmoji" value={charmEmoji} />
+            <input type="hidden" name="timezone" value={timezone} />
             <div class="replace-image-container">
                 <div class="file">
                     <label class="file-label">
@@ -221,7 +230,7 @@
                     </ul>
                 </div>
                 <div id='details'  class="field is-grouped is-grouped-multiline mb-4">
-                    <label class="label mr-3">Date <input class="input" type="date" name='date' bind:value={dateString}/></label>
+                    <label class="label mr-3">Date <input class="input" type="date" name="date" min={today} bind:value={dateString}/></label>
                     <label class="label mr-3">Location <input class="input" type="text" name='location' bind:value={activity.location}/></label>
                     <label class="label">Size <input class="input" type="number" name='size' bind:value={activity.size}></label>
                 </div>

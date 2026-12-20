@@ -1,7 +1,9 @@
 <script lang='ts'>
     import {enhance} from "$app/forms";
+	import { onMount } from "svelte";
 	import EditableCharm from "./EditableCharm.svelte";
 	import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from "./EditableCharm.svelte";
+	import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
 
     let { friends = [], defaultTitle = "" } = $props();
 
@@ -27,7 +29,7 @@
 		participantsList = participantsList.filter((p) => p.id != id);
 	}
 
-	let imagePreview = $state('');
+	let imagePreview = $state(defaultActivityImg);
 	function updateImg(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
@@ -38,6 +40,13 @@
 			imagePreview = '';
 		}
 	}
+	let today = $state('');
+	let timezone = $state('');
+	onMount(() => {
+		let now = new Date();
+		today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+		timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	});
 </script>
 
 <!-- Creates new activity, DOES NOT schedule it! -->
@@ -50,8 +59,9 @@
 		<input type="hidden" name="charmColor" value={charmColor} />
 		<input type="hidden" name="charmEmoji" value={charmEmoji} />
 		<input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
+		<input type="hidden" name="timezone" value={timezone} />
         <label class="label">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
-        <label class="label">Date <input class="input" type="date" name='date'></label>
+        <label class="label">Date <input class="input" type="date" name="date" min={today}> </label>
         <label class="label">Location <input class="input" type='text' name='location'></label>
         <label class="label">Number of participants <input class="input" type="number" name='size'></label>
         <!-- TODO: allow users to enter multiple users' names -->
@@ -79,6 +89,8 @@
 			</ul>
 		</div>
         <label class="label">Description <textarea class="textarea" name='description'></textarea></label>
+		<p class="label">Activity Image</p>
+
 		<div class="file">
 			<label class="file-label">
 				<input class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}/>
@@ -90,9 +102,15 @@
 				</span>
 			</label>		
 		</div>
+		<div>
+		<!-- TODO: Add a range of default images to select. e.g button options for themes and based on theme, replace preview image, the button could be an image with text overlay -->
+		<!-- Example themes: Dinning, Holiday (will prob need to use AI for this)  -->
+		 <!-- Based on those themes,  each theme will have a set of default images e.g. Theme Holidays will have 7 images, user clikck on theme button, and will display thumbnial of images, when clicking on thumbnails, it will replace the preview image -->
+			<p class="label">Or choose a default image</p>
+		</div>
 		{#if imagePreview}
 			<div>
-				<p class="label">Image Preview</p>
+				<p class="label">Activity image preview</p>
 				<img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
 			</div>
 		{/if}

@@ -19,13 +19,31 @@ export const actions = {
 		const formData = await request.formData();
 		const title = String(formData.get('title') ?? '').trim();
 
-		if (title == '') {
-			return fail(400, 'Bad Input');
+		if (title == '' || !title) {
+			return fail(400, { error: 'Invalid title.' });
 		}
 
-		let date = null;
-		if (formData.get('date')) {
-			date = new Date(formData.get('date'));
+		let date: Date | null = null;
+		let formDate = formData.get('date');
+		if (formDate) {
+			let dateStr = String(formDate);
+			let timezone = String(formData.get('timezone') || 'UTC');
+			let availableTZ = Intl.supportedValuesOf('timeZone');
+			if (!availableTZ.includes(timezone)) {
+				return fail(400, { error: 'Invalid timezone.' });
+			}
+
+			let today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+			let [year, month, day] = dateStr.split('-').map(Number);
+			let parsedDate = new Date(Date.UTC(year, month - 1, day));
+
+			let validDate = dateStr.length === 10 && dateStr[4] === '-' && dateStr[7] === '-' &&
+                parsedDate.getUTCFullYear() === year && parsedDate.getUTCMonth() === month - 1 && parsedDate.getUTCDate() === day;
+
+			if (!validDate || dateStr < today) {
+				return fail(400, { error: 'Date must be today or a future date.' });
+			}
+			date = new Date(`${dateStr}T00:00:00.000Z`);
 		}
 
 		const description = String(formData.get('description') ?? '').trim();
@@ -52,7 +70,7 @@ export const actions = {
 		const image = formData.get('image');
 		let imageUrl: string | null = null;
 	
-		if (!image instanceof File && image.size > 0) {
+		if (image instanceof File && image.size > 0) {
 			if (!image.type.startsWith('image/')) {
 				return fail(400, { error: 'Invalid image type.' });
 			}

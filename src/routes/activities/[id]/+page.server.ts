@@ -108,8 +108,29 @@ export const actions = {
             modifiedActivity.image = blob.url;
         }
 
+        let formDate = formData.get('date');
+		if (formDate) {
+			let date = String(formDate);
+			let timezone = String(formData.get('timezone') || 'UTC');
+			let availableTZ = Intl.supportedValuesOf('timeZone');
+			if (!availableTZ.includes(timezone)) {
+				return fail(400, { error: 'Invalid timezone.' });
+			}
+
+			let today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());			
+			let [year, month, day] = date.split('-').map(Number);
+			let parsedDate = new Date(Date.UTC(year, month - 1, day));
+
+			let validDate = date.length === 10 && date[4] === '-' && date[7] === '-' &&
+                parsedDate.getUTCFullYear() === year && parsedDate.getUTCMonth() === month - 1 && parsedDate.getUTCDate() === day;
+
+			if (!validDate || date < today) {
+				return fail(400, { error: 'Date must be today or a future date.' });
+			}
+		}
+
         for (const key of formData.keys()) {
-            if (key === 'image') {
+            if (key === 'image'|| key === 'timezone' || key === 'editFlag') {
                 continue;
             }
             const val = formData.get(key);
@@ -121,7 +142,7 @@ export const actions = {
             else if (String(val) !== '') {
                 modifiedActivity[key] = String(val);
                 if (key === 'date') {
-                    modifiedActivity[key] = new Date(String(val));
+                    modifiedActivity[key] = new Date(`${String(val)}T00:00:00.000Z`);
                 }
             }
         }

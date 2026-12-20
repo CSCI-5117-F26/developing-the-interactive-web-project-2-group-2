@@ -6,6 +6,8 @@
     
     let {data} = $props();
     let {profile, upcomingActivities, pastActivities} = $derived(data);
+    const items = $derived((profile?.bucketlist ?? []).filter((item) => item.isPublic).slice().reverse());
+
 </script>
 
 <div id='friendInfo'>
@@ -40,6 +42,26 @@
         <p>Attend events with {profile.name} to collect charms together!</p>
     {/if}
 </div>
+
+{#if items.length == 0}
+		<p>No bucketlist items</p>
+	{:else}
+		
+        {#each items as item}
+            <div class="cell">
+                <div class="card bucketlist-entry">
+                    <div class="card-content">
+                        <a
+                            class="title is-4"
+                            href={`${resolve('/activities/create')}?${new URLSearchParams({ title: item.text })}`}
+                        >
+                            {item.text}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {/each}
+	{/if}
 
 <form method='post' action='?/removeFriend'>
     <input class="input" type='hidden' name='targetAccId' value={profile.accountId.$oid}/>
