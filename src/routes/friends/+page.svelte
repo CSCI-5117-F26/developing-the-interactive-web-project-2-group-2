@@ -25,7 +25,6 @@
 
 <div id='friends'>
     <div class="buttons" id='buttons'>
-        <!-- TODO: make the added friends change appear on this page -->
         <button class="button" onclick={()=>{goto(resolve('/friends/add'))}}>Add Friends</button>
         <div id='search'>
             <div class="field has-addons">
