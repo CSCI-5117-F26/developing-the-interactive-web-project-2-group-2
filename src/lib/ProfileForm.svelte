@@ -3,13 +3,8 @@
     import ProfilePic from "./ProfilePic.svelte";
     import ImageUp from "@lucide/svelte/icons/image-up";
 
-    import blueStarImg from "#lib/assets/profile/blueStar.jpg";
-    import bunnyImg from "#lib/assets/profile/bunny.jpg";
-    import catImg from "#lib/assets/profile/cat.jpg";
-    import duckImg from "#lib/assets/profile/duck.jpg";
-    import penguinImg from "#lib/assets/profile/penguin.jpg";
-    import pinkStarImg from "#lib/assets/profile/pinkStar.jpg";
-
+    import { defaultProfiles as profileImages } from '#lib/profileImages.ts';
+    let { profile, form, onSaved } = $props<{ profile: any; form?: any; onSaved?: () => void; }>();
 	let name = $state(profile?.name ?? "");
 	let bio = $state(profile?.bio ?? "");
 
@@ -24,14 +19,7 @@
             imagePreview = '';
         }
     }
-    let defaultProfiles = [
-        { id: 'blue-star', src: blueStarImg },
-        { id: 'bunny', src: bunnyImg },
-        { id: 'cat', src: catImg },
-        { id: 'duck', src: duckImg },
-        { id: 'penguin', src: penguinImg },
-        { id: 'pink-star', src: pinkStarImg }
-    ];
+    let defaultProfiles = Object.entries(profileImages).map(([id, src]) => ({ id, src }));
 
     let selectedDefaultProfile = $state('');
     let imageInput: HTMLInputElement;
@@ -40,14 +28,13 @@
         imagePreview = src;
         imageInput.value = '';
     }
-    let { profile, form, onSaved } = $props<{ profile: any; form: any; onSaved: () => void; }>();
 </script>
 <div>
     <form class="stack" method='POST' action='?/editProfile' enctype="multipart/form-data" 
     use:enhance = {() => {
             return async ({ result, update }) => {
                 if (result.type === 'success') {
-                    onSaved();
+                    onSaved?.();
                 }
                 await update({ reset: false });
             }; }}>

@@ -6,13 +6,7 @@ import { fail } from "@sveltejs/kit";
 import * as db from "#lib/server/mongodb.server.ts";
 import { redirect } from "@sveltejs/kit";
 import { put } from '@vercel/blob';
-
-import blueStarImg from '#lib/assets/profile/blueStar.jpg';
-import bunnyImg from '#lib/assets/profile/bunny.jpg';
-import catImg from '#lib/assets/profile/cat.jpg';
-import duckImg from '#lib/assets/profile/duck.jpg';
-import penguinImg from '#lib/assets/profile/penguin.jpg';
-import pinkStarImg from '#lib/assets/profile/pinkStar.jpg';
+import { defaultProfiles } from '#lib/profileImages.ts';
 
 export const load: PageServerLoad = async ({ request, locals }) => {
     if (!locals.user) redirect(303, '/signin');
@@ -26,28 +20,16 @@ export const actions: Actions = {
     editProfile: async ({request, locals}) => {
         const session = await auth.api.getSession({ headers: request.headers });
 		const userId = session?.user?.id ?? locals?.user?.id;
-
         if (!userId) {
 			redirect(303, "/signin");
 		}
-
-        let defaultProfiles: Record<string, string> = {
-            'blue-star': blueStarImg,
-            bunny: bunnyImg,
-            cat: catImg,
-            duck: duckImg,
-            penguin: penguinImg,
-            'pink-star': pinkStarImg
-        };
-
         const formData = await request.formData();
         const defaultProfile = String(formData.get('defaultProfile') ?? '');
 		const name = String(formData.get("name") ?? "").trim();
+		const bio = String(formData.get("bio") ?? "").trim();
         if (!name) {
 			return fail(400, "Must input a name");
 		}
-		const bio = String(formData.get("bio") ?? "").trim();
-
 		const image = formData.get("image"); 
         let imageUrl: string | null = null;
         if (image instanceof File && image.size > 0) {
