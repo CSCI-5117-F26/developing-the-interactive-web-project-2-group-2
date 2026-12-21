@@ -22,7 +22,7 @@ CSCI 5117, Fall 2026, [assignment description](https://canvas.umn.edu/courses/57
 **Describe the most challenging features you implemented
 (one sentence per bullet, maximum 4 bullets):**
 
-* ...
+* Setting up push notifications and making sure they are sent to the proper users.
 
 Which (if any) device integration(s) does your app support?
 
