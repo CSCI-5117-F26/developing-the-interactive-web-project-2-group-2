@@ -139,6 +139,10 @@ button, .button {
 	border: var(--charm-border) !important;
 }
 
+.onboarding-skip {
+	width: 100%;
+}
+
 /* 
 Idk if I like these
 .button.is-primary:hover {

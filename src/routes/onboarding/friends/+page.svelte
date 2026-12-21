@@ -6,8 +6,16 @@
     let { form } = $props();
 </script>
 
-<div class="add-friends stack">
+<div class="onboarding-friends stack">
     <AddFriends {form} />
-    <button class="button" onclick={() => goto(resolve('/dashboard'))}>Next</button>
-    <button class="button is-primary" onclick={() => goto(resolve('/dashboard'))}>Skip</button>
+    <button class="button is-fullwidth" onclick={() => goto(resolve('/dashboard'))}>Next</button>
+    <button class="button is-primary onboarding-skip" onclick={() => goto(resolve('/dashboard'))}>Skip</button>
 </div>
+
+<style>
+    .onboarding-friends {
+        width: 100%;
+        max-width: 48rem;
+        margin: 0 auto;
+    }
+</style>
