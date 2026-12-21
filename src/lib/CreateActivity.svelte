@@ -172,7 +172,6 @@
 					<span class="file-cta">
 						<span class="file-label">Upload image</span>
 					</span>
-				</span>
 			</label>		
 		</div>
 		<div>
@@ -211,12 +210,6 @@
 </div>
 
 <style>
-<<<<<<< HEAD
-/* TODO: make images on hover with text and overlay */
-    .image-preview {
-        width: 25%;
-    }
-=======
 	.new-activity {
 		width: 100%;
 		max-width: 54rem;
@@ -274,7 +267,6 @@
 		gap: 0.5rem;
 	}
 
->>>>>>> 774da1fefe7cc9f6c05610533618d93f7e065c11
 	.image-gallery {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
