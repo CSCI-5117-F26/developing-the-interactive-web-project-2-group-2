@@ -44,11 +44,12 @@
     </div>
     <div id='activities'>
         <div id='upcoming'>
-            <div class="level">
-                <a href={resolve('/activities?filter=upcoming')}><h1 class="subtitle">Upcoming Activities</h1></a>
+            <div class="level activity-section-heading">
+                <h1 class="subtitle mb-0">Upcoming Activities</h1>
+                <a class="see-all" href={resolve('/activities?filter=upcoming')}>See all</a>
             </div>
             {#if upcomingActivities.length != 0}
-                <div class='preview'>
+                <div class="preview activity-strip" role="region" aria-label="Upcoming activities">
                     {#each upcomingActivities as activity}
                         <ActivityCard activity={activity}/>
                     {/each}
@@ -58,11 +59,12 @@
             {/if}
         </div>
         <div id='new'>
-            <div class="level">
-                <a href={resolve('/activities?filter=new')}><h1 class="subtitle">New Activities</h1></a>  
+            <div class="level activity-section-heading">
+                <h1 class="subtitle mb-0">New Activities</h1>
+                <a class="see-all" href={resolve('/activities?filter=new')}>See all</a>
             </div>
             {#if newActivities.length != 0}
-                <div class='preview'>
+                <div class="preview activity-strip" role="region" aria-label="New activities">
                     {#each newActivities as activity}
                         <ActivityCard activity={activity}/>
                     {/each}
@@ -78,6 +80,32 @@
     .preview {
         display: flex;
         gap: 1em;
+    }
+
+    .activity-section-heading {
+        justify-content: space-between;
+        margin-bottom: var(--med-gap);
+    }
+
+    .see-all {
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        white-space: nowrap;
+        color: var(--charm-hot-pink);
+    }
+
+    .activity-strip {
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 0.25rem 0.75rem 1rem 0.25rem;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+    }
+
+    .activity-strip :global(.card) {
+        flex: 0 0 20rem;
+        scroll-snap-align: start;
     }
 
     #friends {
