@@ -2,12 +2,12 @@
     import FriendCard from '#lib/FriendCard.svelte';
     import Charm from '#lib/Charm.svelte';
     import EditableCharm from '#lib/EditableCharm.svelte';
-    import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
     import { enhance } from '$app/forms';
     import { onMount } from 'svelte';
     import { goto, refreshAll } from '$app/navigation';
     import {resolve} from '$app/paths';
     import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from '#lib/EditableCharm.svelte';
+    import { getActivityImage } from '#lib/activityImages.ts';
 
     let {data} = $props();
     let {activity, userId} = $derived(data);
@@ -105,7 +105,7 @@
             requestSent = true;
         }
     }
-    let imagePreview = $state(activity.image || defaultActivityImg);
+    let imagePreview = $state(getActivityImage(activity));
 	function updateImg(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
@@ -141,7 +141,7 @@
         {#if editFlag == false}
         <div id='mediaColumn' class='has-text-centered'>
             <figure class="image">
-                <img class="act-img" src={activity.image || defaultActivityImg} alt={`${activity.title} image`} />
+                <img class="act-img" src={getActivityImage(activity)} alt={`${activity.title} image`} />
             </figure>
             {#if activity.scheduled == false}
                 {#if userId == activity.creator.$oid}
