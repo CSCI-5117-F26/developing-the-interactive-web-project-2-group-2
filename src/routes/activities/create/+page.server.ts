@@ -5,6 +5,40 @@ import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
 import { put } from '@vercel/blob';
 
+import christmasImg from '#lib/assets/activities/celebrations/christmas.png';
+import halloweenImg from '#lib/assets/activities/celebrations/halloween.jpg';
+import newYearImg from '#lib/assets/activities/celebrations/new_year.png';
+import valentinesImg from '#lib/assets/activities/celebrations/valentine.png';
+import birthdayImg from '#lib/assets/activities/celebrations/birthday.png';
+
+import cookingImg from '#lib/assets/activities/indoor/cooking.png';
+import diningImg from '#lib/assets/activities/indoor/dining.png';
+import gamesImg from '#lib/assets/activities/indoor/games.png';
+import movieImg from '#lib/assets/activities/indoor/movie.png';
+import studyImg from '#lib/assets/activities/indoor/study.png';
+
+import bikingImg from '#lib/assets/activities/outdoor/bicyling.png';
+import campingImg from '#lib/assets/activities/outdoor/camping.jpg';
+import hikingImg from '#lib/assets/activities/outdoor/hiking.png';
+import iceSkatingImg from '#lib/assets/activities/outdoor/ice_skating.png';
+
+let defaultImgs: Record<string, string> = {
+    cooking: cookingImg,
+    dining: diningImg,
+    games: gamesImg,
+    movie: movieImg,
+    study: studyImg,
+    biking: bikingImg,
+    camping: campingImg,
+    hiking: hikingImg,
+    'ice-skating': iceSkatingImg,
+    christmas: christmasImg,
+    halloween: halloweenImg,
+    'new-year': newYearImg,
+    valentines: valentinesImg,
+    birthday: birthdayImg
+};
+
 
 export const load: PageServerLoad = async ({ request, url }) => {
 	const session = await auth.api.getSession({ headers: request.headers });
@@ -29,7 +63,7 @@ export const actions = {
 			let dateStr = String(formDate);
 			let timezone = String(formData.get('timezone') || 'UTC');
 			let availableTZ = Intl.supportedValuesOf('timeZone');
-			if (!availableTZ.includes(timezone)) {
+			if (timezone !== 'UTC' && !availableTZ.includes(timezone)) {
 				return fail(400, { error: 'Invalid timezone.' });
 			}
 
@@ -68,6 +102,7 @@ export const actions = {
 		const charmEmoji = formData.get('charmEmoji');
 		
 		const image = formData.get('image');
+		const defaultImg = String(formData.get('defaultImg') ?? '');
 		let imageUrl: string | null = null;
 	
 		if (image instanceof File && image.size > 0) {
@@ -85,6 +120,13 @@ export const actions = {
 			imageUrl = blob.url;
 			// console.log('Uploaded activity image:', imageUrl);
 		}
+		else if (defaultImg) {
+			if (!defaultImgs[defaultImg]) {
+				return fail(400, { error: 'Invalid default image.' });
+			}
+			imageUrl = defaultImgs[defaultImg];	
+		}
+
 		const activity = {
 			title: title,
 			description: description,

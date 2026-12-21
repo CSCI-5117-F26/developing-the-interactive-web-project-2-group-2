@@ -1,4 +1,5 @@
 import * as db from '#lib/server/mongodb.server.ts';
+import { redirect } from '@sveltejs/kit';
 
 export async function load({request, url, locals}) {
     if (!locals.user) redirect(303, '/signin');
