@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ProfilePic from '#lib/ProfilePic.svelte';
 
-	let { profile, count = 0, charmCount = 0, friendCount = 0, children } = $props();
+	let { profile, count = 0, charmCount = 0, friendCount = 0, showStats = true, children } = $props();
 </script>
 
 <div class="profile-header">
@@ -13,11 +13,13 @@
 	</div>
 	<div class="profile-content">
 		<h1>{profile?.name || 'Your Profile'}</h1>
-		<div class="profile-stats" aria-label="Profile stats">
-			<span>{count} bucket list {count === 1 ? 'item' : 'items'}</span>
-			<span>{charmCount} {charmCount === 1 ? 'charm' : 'charms'}</span>
-			<span>{friendCount} {friendCount === 1 ? 'friend' : 'friends'}</span>
-		</div>
+		{#if showStats}
+			<div class="profile-stats" aria-label="Profile stats">
+				<span>{count} bucket list {count === 1 ? 'item' : 'items'}</span>
+				<span>{charmCount} {charmCount === 1 ? 'charm' : 'charms'}</span>
+				<span>{friendCount} {friendCount === 1 ? 'friend' : 'friends'}</span>
+			</div>
+		{/if}
 		{#if profile?.bio}
 			<p>{profile.bio}</p>
 		{/if}
