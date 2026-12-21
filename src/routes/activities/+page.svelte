@@ -1,5 +1,6 @@
 <script lang='ts'>
     import ActivityCard from "#lib/ActivityCard.svelte";
+    import Search from '@lucide/svelte/icons/search';
     import { goto } from '$app/navigation';
     import {resolve} from '$app/paths';
     import { page } from '$app/state';
@@ -27,10 +28,7 @@
                     <form method="GET" action="/activities">
                         <div class="field has-addons">
                             <div class="control is-expanded">
-                                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="10.5" cy="10.5" r="5.5"></circle>
-                                    <path d="M15 15l4 4"></path>
-                                </svg>
+                                <Search class="search-icon" aria-hidden="true" />
                                 <input
                                     class="input"
                                     type="search"
@@ -49,10 +47,6 @@
         </div>
     </div>
 
-    <div class="activity-create">
-        <a class="button is-primary" href={resolve('/activities/create')}>+ Add Activity</a>
-    </div>
-
     <div id='activitiesList'>
         {#each activities as activity}
         {@const creator = activity.participants.find(
@@ -66,7 +60,7 @@
 <style>
     #activity-toolbar {
         width: 100%;
-        margin-bottom: 0;
+        margin-bottom: 1.5rem;
     }
 
     .activity-filters {
@@ -114,18 +108,12 @@
         height: 40px;
     }
 
-    .activity-create {
-        display: flex;
-        justify-content: flex-end;
-        margin: 1.5rem 0;
-    }
-
     #search .input::placeholder {
         color: #74788a;
         opacity: 1;
     }
 
-    .search-icon {
+    :global(.search-icon) {
         position: absolute;
         z-index: 1;
         left: 0.7rem;
@@ -133,9 +121,7 @@
         width: 17px;
         height: 17px;
         transform: translateY(-50%);
-        fill: none;
-        stroke: var(--charm-black);
-        stroke-width: 1.8;
+        color: var(--charm-black);
         pointer-events: none;
     }
 

@@ -92,7 +92,7 @@
 	};
 
 	let themeNames = Object.keys(themes) as (keyof typeof themes)[];
-	let selectedTheme = $state<keyof typeof themes | ''>('Indoor');
+	let selectedTheme = $state<keyof typeof themes | ''>('');
 	let selectedDefaultImg = $state('');
 	function selectTheme(theme: keyof typeof themes) {
 		selectedTheme = theme;
@@ -109,84 +109,70 @@
 
 <!-- Creates new activity, DOES NOT schedule it! -->
 <div class='new-activity stack'>
-	<header class="activity-heading box is-flex is-align-items-center is-justify-content-space-between">
-		<div>
-			<h1 class="has-text-dark mb-1">Create New Activity</h1>
-			<p class="mb-0">Plan something fun to do with your friends.</p>
-		</div>
-
-		<div class="charm-control is-flex is-align-items-center">
-			<span>Activity charm</span>
-			<EditableCharm bind:color="{charmColor}" bind:emoji="{charmEmoji}"></EditableCharm>
-		</div>
-	</header>
-    <form class="activity-form stack box" method='post' action='?/create' enctype="multipart/form-data" use:enhance>
+	<div>
+		<h1>Create New Activity</h1>
+		<EditableCharm bind:color="{charmColor}" bind:emoji="{charmEmoji}"></EditableCharm>
+	</div>
+    <form class="stack" method='post' action='?/create' enctype="multipart/form-data" use:enhance>
 		<input type="hidden" name="charmColor" value={charmColor} />
 		<input type="hidden" name="charmEmoji" value={charmEmoji} />
 		<input type='hidden' name='participants' value={JSON.stringify(participantsList)} />
 		<input type="hidden" name="timezone" value={timezone} />
-		<div class="activity-details">
-			<label class="label activity-field activity-field-wide mb-0">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
-			<label class="label activity-field mb-0">Date <input class="input" type="date" name="date" min={today}> </label>
-			<label class="label activity-field mb-0">Location <input class="input" type='text' name='location'></label>
-			<label class="label activity-field activity-field-wide mb-0">Number of participants <input class="input" type="number" name='size'></label>
-		</div>
+        <label class="label">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
+        <label class="label">Date <input class="input" type="date" name="date" min={today}> </label>
+        <label class="label">Location <input class="input" type='text' name='location'></label>
+        <label class="label">Number of participants <input class="input" type="number" name='size'></label>
 		<input type="hidden" name="defaultImg" value={selectedDefaultImg} />
-		<section class="participants-section stack">
-			<div class="section-heading">
-				<h2 class="subtitle mb-1">Invite friends</h2>
-				<p class="mb-0">Add friends you'd like to include.</p>
-			</div>
-			<div class="field is-grouped is-align-items-flex-end participant-controls mb-0">
-				<label class="label control is-expanded mb-0">
-					Choose a friend
-					<div class="select">
-						<select bind:value={selectedId}>
-							<option value="">Select a friend</option>
-							{#each friends as friend}
-								<option value={friend.accountId.$oid}>{friend.name}</option>
-							{/each}
-						</select>
-					</div>
-				</label>
-				<button class="button" type="button" onclick={addFriendActivity}>Add friend</button>
-			</div>
-			<ul class="participant-list is-flex is-flex-wrap-wrap">
+        <!-- TODO: allow users to enter multiple users' names -->
+        <div>
+			<label class="label">
+				Participants
+				<div class="select">
+					<select bind:value={selectedId}>
+						<option value="">Add a friend</option>
+						{#each friends as friend}
+							<option value={friend.accountId.$oid}>{friend.name}</option>
+						{/each}
+					</select>
+				</div>
+			</label>
+			<button class="button" type="button" onclick={addFriendActivity}>Add</button>
+
+			<ul>
 				{#each participantsList as participant}
-					<li class="participant-item is-flex is-align-items-center">
-						<span class="tag is-info">{participant.name}</span>
+					<li>
+						{participant.name}
 						<button type="button" class="button is-danger" onclick={() => removeFriendActivity(participant.id)}>Remove</button>
 					</li>
 				{/each}
 			</ul>
-		</section>
-        <label class="label activity-description mb-0">Description <textarea class="textarea" name='description'></textarea></label>
-		<section class="image-section stack">
-			<div class="section-heading">
-				<h2 class="subtitle mb-1">Activity image</h2>
-				<p class="mb-0">Upload your own, or choose a theme image.</p>
-			</div>
-			<div class="file">
-				<label class="file-label">
-					<input bind:this={imageInput} class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}/>
-					<span class="file-cta">
-						<span class="file-label">Upload image</span>
+		</div>
+        <label class="label">Description <textarea class="textarea" name='description'></textarea></label>
+		<p class="label">Activity Image</p>
+
+		<div class="file">
+			<label class="file-label">
+				<input bind:this={imageInput} class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}/>
+				<span class="file-cta">
+					<span class="file-label">
+						<i class="fas fa-upload"></i>
+						Upload image
 					</span>
 				</span>
 			</label>		
 		</div>
 		<div>
 		<!-- The themes ideas for default images like indoor, outdoor, celebrations are generated using AI help, images are from https://www.magnific.com -->
-		<p class="label mb-2">Choose a default image</p>
-		<div class="theme-buttons is-flex is-flex-wrap-wrap">
+		<p class="label">Or choose a default image</p>
+		<div class="theme-buttons">
 			{#each themeNames as theme}
-				<button type="button" class="button" class:is-primary={selectedTheme === theme} aria-pressed={selectedTheme === theme} onclick={() => selectTheme(theme)}>
+				<button type="button" class:theme-selected={selectedTheme === theme} class="button file-cta" onclick={() => selectTheme(theme)} >
 					{theme}
 				</button>
 			{/each}
 		</div>
 		{#if selectedTheme !== ''}
-			<p class="label mb-2">Choose an image</p>
+			<p class="label">Choose an image</p>
 			<div class="image-gallery">
 				{#each themes[selectedTheme] as image}
 					<button type="button" class:selected-image={selectedDefaultImg === image.id} class="thumbnail-button" onclick={() => selectDefaultImg(image.id, image.src)} >
@@ -196,139 +182,51 @@
 			</div>
 		{/if}
 
+		</div>
+		{#if imagePreview}
+			<div>
+				<p class="label">Activity image preview</p>
+				<img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
 			</div>
-			{#if imagePreview}
-				<div class="image-preview-card">
-					<p class="label mb-2">Preview</p>
-					<figure class="image is-4by3 image-preview">
-						<img src={imagePreview} alt="Selected activity preview" />
-					</figure>
-				</div>
-			{/if}
-		</section>
-        <button class="button is-primary is-fullwidth mt-4">Create Activity</button>
+		{/if}
+        <button class="button">Create Activity</button>
     </form>
 </div>
 
 <style>
-<<<<<<< HEAD
 /* TODO: make images on hover with text and overlay */
     .image-preview {
         width: 25%;
     }
-=======
-	.new-activity {
-		width: 100%;
-		max-width: 54rem;
-		margin: 0 auto;
-		gap: 1.5rem;
-	}
-
-	.activity-heading {
-		gap: 1.5rem;
-		background: linear-gradient(120deg, var(--charm-yellow), var(--charm-pink));
-	}
-
-	.activity-form {
-		gap: 1.5rem;
-	}
-
-	.activity-details {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem 1.25rem;
-	}
-
-	.activity-field-wide {
-		grid-column: 1 / -1;
-	}
-
-	.participants-section,
-	.image-section {
-		padding-top: 1.25rem;
-		border-top: var(--charm-border);
-	}
-
-	.charm-control {
-		gap: 0.75rem;
-		font-weight: 700;
-		white-space: nowrap;
-	}
-
-	.participant-controls {
-		gap: 0.75rem;
-	}
-
-	.participant-controls .select {
-		width: 100%;
-	}
-
-	.participant-list {
-		gap: 0.5rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.participant-item {
-		gap: 0.5rem;
-	}
-
->>>>>>> 774da1fefe7cc9f6c05610533618d93f7e065c11
 	.image-gallery {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
-		gap: 0.75rem;
-		margin-top: 0.75rem;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 12px;
+		margin: 10px 0 20px;
 	}
-
 	.thumbnail-button {
 		width: 100%;
 		aspect-ratio: 4 / 3;
 		padding: 0;
-		border: var(--charm-border) !important;
-		border-radius: 4px;
+		border: 2px solid transparent;
+		border-radius: 8px;
 		overflow: hidden;
 		cursor: pointer;
-		background: var(--charm-box);
+		background: none;
 	}
-
 	.thumbnail-button img {
-		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		display: block;
 	}
-
-	.thumbnail-button.selected-image {
-		outline: 3px solid var(--charm-hot-pink);
-		outline-offset: 2px;
+	.selected-image {
+		border: 3px solid #34657F;
 	}
-
-	.image-preview {
-		max-width: 20rem;
-		border: var(--charm-border);
-		box-shadow: 2px 2px 0 var(--charm-black);
-	}
-
-	@media (max-width: 700px) {
-		.activity-heading {
-			align-items: flex-start;
-			flex-direction: column;
-		}
-
-		.charm-control {
-			align-self: stretch;
-			justify-content: space-between;
-		}
-
-		.activity-details {
-			grid-template-columns: 1fr;
-		}
-
-		.activity-field-wide {
-			grid-column: auto;
-		}
+	.theme-buttons {
+		display: flex;
+		gap: 12px;
+		margin: 10px 0 20px;
 	}
 </style>
 
