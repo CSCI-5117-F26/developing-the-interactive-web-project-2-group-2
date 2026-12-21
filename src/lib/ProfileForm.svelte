@@ -10,7 +10,6 @@
     import penguinImg from "#lib/assets/profile/penguin.jpg";
     import pinkStarImg from "#lib/assets/profile/pinkStar.jpg";
 
-    let { profile, form } = $props();
 	let name = $state(profile?.name ?? "");
 	let bio = $state(profile?.bio ?? "");
 
@@ -41,11 +40,15 @@
         imagePreview = src;
         imageInput.value = '';
     }
+    let { profile, form, onSaved } = $props<{ profile: any; form: any; onSaved: () => void; }>();
 </script>
 <div>
     <form class="stack" method='POST' action='?/editProfile' enctype="multipart/form-data" 
     use:enhance = {() => {
-            return async ({ update }) => {
+            return async ({ result, update }) => {
+                if (result.type === 'success') {
+                    onSaved();
+                }
                 await update({ reset: false });
             }; }}>
         <div class="picture">

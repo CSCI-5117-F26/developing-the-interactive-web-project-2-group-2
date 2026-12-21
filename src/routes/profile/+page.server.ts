@@ -74,10 +74,10 @@ export const actions: Actions = {
         const modifiedProfile = {name, bio, ...(imageUrl ? { image: imageUrl } : {}) };
 
         const updated = await db.editProfile(modifiedProfile, String(userId));
-
 		if (!updated) {
 			return fail(400, { message: "Failed to update profile" });
 		}
+        return { success: true };
     },
 
     addBucketlist: async ({request, locals}) => {
