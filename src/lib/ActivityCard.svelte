@@ -1,7 +1,7 @@
 <script lang='ts'>
     import {resolve} from '$app/paths';
     import Charm from './Charm.svelte';
-    import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
+    import { getActivityImage } from './activityImages.ts';
 
     let props = $props();
     let activity = $derived(props.activity);
@@ -18,7 +18,7 @@
 <div class="card">
   <div class="card-image">
     <figure class="image activity-image">
-      <img src={activity.image || defaultActivityImg} alt={`${activity.title} image`} />
+      <img src={getActivityImage(activity)} alt={`${activity.title} image`} />
     </figure>
   </div>
   <div class="card-content">

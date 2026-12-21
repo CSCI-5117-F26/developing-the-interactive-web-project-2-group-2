@@ -3,25 +3,7 @@
 	import { onMount } from "svelte";
 	import EditableCharm from "./EditableCharm.svelte";
 	import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from "./EditableCharm.svelte";
-	import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
-
-	// import default activity images, -images are from https://www.magnific.com
-	import christmasImg from '#lib/assets/activities/celebrations/christmas.png';
-	import halloweenImg from '#lib/assets/activities/celebrations/halloween.jpg';
-	import newYearImg from '#lib/assets/activities/celebrations/new_year.png';
-	import valentinesImg from '#lib/assets/activities/celebrations/valentine.png';
-	import birthdayImg from '#lib/assets/activities/celebrations/birthday.png';
-
-	import cookingImg from '#lib/assets/activities/indoor/cooking.png';
-	import diningImg from '#lib/assets/activities/indoor/dining.png';
-	import gamesImg from '#lib/assets/activities/indoor/games.png';
-	import movieImg from '#lib/assets/activities/indoor/movie.png';
-	import studyImg from '#lib/assets/activities/indoor/study.png';
-
-	import bikingImg from '#lib/assets/activities/outdoor/bicyling.png';
-	import campingImg from '#lib/assets/activities/outdoor/camping.jpg';
-	import hikingImg from '#lib/assets/activities/outdoor/hiking.png';
-	import iceSkatingImg from '#lib/assets/activities/outdoor/ice_skating.png';
+	import { defaultActivityImg, defaultActivityImages } from './activityImages.ts';
 
     let { friends = [], defaultTitle = "" } = $props();
 
@@ -56,7 +38,7 @@
 			imagePreview = URL.createObjectURL(file);
 		} 
 		else {
-			imagePreview = defaultActivityImg;
+			imagePreview = selectedDefaultImg ? defaultActivityImages[selectedDefaultImg] : defaultActivityImg;
 		}
 	}
 	let today = $state('');
@@ -70,24 +52,24 @@
 	// Default images for activity themes
 	let themes = {
 		Indoor: [
-			{ id: 'cooking', src: cookingImg },
-			{ id: 'dining', src: diningImg },
-			{ id: 'games', src: gamesImg },
-			{ id: 'movie', src: movieImg },
-			{ id: 'study', src: studyImg }
+			{ id: 'cooking', src: defaultActivityImages.cooking },
+			{ id: 'dining', src: defaultActivityImages.dining },
+			{ id: 'games', src: defaultActivityImages.games },
+			{ id: 'movie', src: defaultActivityImages.movie },
+			{ id: 'study', src: defaultActivityImages.study }
 		],
 		Outdoor: [
-			{ id: 'biking', src: bikingImg },
-			{ id: 'camping', src: campingImg },
-			{ id: 'hiking', src: hikingImg },
-			{ id: 'ice-skating', src: iceSkatingImg }
+			{ id: 'biking', src: defaultActivityImages.biking },
+			{ id: 'camping', src: defaultActivityImages.camping },
+			{ id: 'hiking', src: defaultActivityImages.hiking },
+			{ id: 'ice-skating', src: defaultActivityImages['ice-skating'] }
 		],
 		Holidays: [
-			{ id: 'christmas', src: christmasImg },
-			{ id: 'halloween', src: halloweenImg },
-			{ id: 'new-year', src: newYearImg },
-			{ id: 'valentines', src: valentinesImg },
-			{ id: 'birthday', src: birthdayImg }
+			{ id: 'christmas', src: defaultActivityImages.christmas },
+			{ id: 'halloween', src: defaultActivityImages.halloween },
+			{ id: 'new-year', src: defaultActivityImages['new-year'] },
+			{ id: 'valentines', src: defaultActivityImages.valentines },
+			{ id: 'birthday', src: defaultActivityImages.birthday }
 		]
 	};
 
