@@ -5,7 +5,14 @@
 
     let props = $props();
     let activity = $derived(props.activity);
-    let ownerName = $derived(props.username ?? 'Unknown');
+    let ownerName = $derived(
+      props.username ??
+      activity.participants?.find(
+        (participant: { id: { $oid: string }; name: string }) =>
+          participant.id.$oid === activity.creator.$oid
+      )?.name ??
+      'Unknown'
+    );
 </script>
 
 <div class="card">
@@ -32,6 +39,8 @@
           <time class="tag activity-date" datetime={activity.date.$date}>
             {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + '·' + date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })}
           </time>
+        {:else}
+          <span class="tag activity-date">Date TBD</span>
         {/if}
       </div>
     </div>

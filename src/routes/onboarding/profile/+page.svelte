@@ -12,10 +12,10 @@
 <div id='onboarding'>
     <div>
         <ProfileForm {profile} />
+        <button class="button is-primary" onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
     </div>
     <div>
         <h1 class="label">Bucketlist</h1>
-        <p> Add items to your bucket list! </p>
         <form method='post' action='?/addBucketlist' use:enhance>
             <div id='bucketlistInput'>
                 <input class="input" type='text' name='bucketlistInput' placeholder='Add New Bucketlist Item' bind:value={addBucketlistText}>
@@ -41,11 +41,6 @@
             {/if}
         {/if}
     </div>
-
-    <div class="skip">
-        <button class="button is-primary onboarding-skip" onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
-    </div>
-    
 </div>
 
 <style>
@@ -56,16 +51,8 @@
         align-items: start;
     }
 
-    #onboarding > .skip {
-        grid-column: 1 / -1;
-    }
-
     #bucketlistInput {
         display: flex;
         gap: 0.5rem;
-    }
-
-    p {
-        margin-bottom: var(--med-gap);
     }
 </style>
