@@ -14,7 +14,15 @@
 	{:else}
 		<SelectingForm activities={activities} />
 	{/if}
-	<div>
-		<button class="button is-primary" onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
+
+	<div class="skip">
+		<button class="button is-primary onboarding-skip" onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
 	</div>
+
 </section>
+
+<style>
+	.skip {
+		width: 100%;
+	}
+</style>
