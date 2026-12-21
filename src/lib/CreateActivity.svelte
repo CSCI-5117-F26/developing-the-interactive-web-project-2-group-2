@@ -162,10 +162,7 @@
 			</label>		
 		</div>
 		<div>
-		<!-- TODO: Add a range of default images to select. e.g button options for themes and based on theme, replace preview image, the button could be an image with text overlay -->
-		<!-- Example themes: Dinning, Celebrations,  (will prob need to use AI for this)  -->
-		 <!-- Based on those themes,  each theme will have a set of default images e.g. Theme Holidays will have 7 images, user clikck on theme button, and will display thumbnial of images, when clicking on thumbnails, it will replace the preview image -->
-			
+		<!-- The themes ideas for default images like indoor, outdoor, celebrations are generated using AI help, images are from https://www.magnific.com -->
 		<p class="label">Or choose a default image</p>
 		<div class="theme-buttons">
 			{#each themeNames as theme}
@@ -197,6 +194,7 @@
 </div>
 
 <style>
+/* TODO: make images on hover with text and overlay */
     .image-preview {
         width: 25%;
     }

@@ -19,9 +19,11 @@
 		border-radius: 50%;
 	}
 
-	img {
+	#ProfilePic img {
+		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: center;
 	}
 </style>

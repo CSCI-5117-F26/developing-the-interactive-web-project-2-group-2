@@ -56,7 +56,7 @@ export const actions = {
 		// console.log('Image:', image);
 		// console.log('Image size:', image?.size);
 		let imageUrl: string | null = null;
-		if (!(image instanceof File) || image.size === 0) {
+		if (image instanceof File && image.size > 0) {
 			return fail(400, { error: 'Select an image to upload.' });
 		}
 		if (!image.type.startsWith('image/')) {
