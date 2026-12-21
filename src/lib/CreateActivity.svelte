@@ -163,10 +163,10 @@
 		</div>
 		<div>
 		<!-- The themes ideas for default images like indoor, outdoor, celebrations are generated using AI help, images are from https://www.magnific.com -->
-		<p class="label">Or choose a default image</p>
-		<div class="theme-buttons">
+		<p class="label mb-2">Choose a default image</p>
+		<div class="theme-buttons is-flex is-flex-wrap-wrap">
 			{#each themeNames as theme}
-				<button type="button" class:theme-selected={selectedTheme === theme} class="button file-cta" onclick={() => selectTheme(theme)} >
+				<button type="button" class="button" class:is-primary={selectedTheme === theme} aria-pressed={selectedTheme === theme} onclick={() => selectTheme(theme)}>
 					{theme}
 				</button>
 			{/each}
