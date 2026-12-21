@@ -1,31 +1,21 @@
 <script lang='ts'>
     import ActivityCard from '#lib/ActivityCard.svelte';
     import FriendCard from '#lib/FriendCard.svelte';
-    import { goto } from '$app/navigation';
     import {resolve} from '$app/paths';
-    import CharmDisplay from '#lib/CharmDisplay.svelte';
+    import CharmCollection from '#lib/CharmCollection.svelte';
 
     let {data} = $props();
     let {upcomingActivities, newActivities, pastActivities, friends} = $derived(data);
 </script>
 
 <div id='dashboard'>
-    <div id='pastCharms'>
-        <div class="level">
-            <div class="level-left">
-                <h1 class="subtitle level-item">Your Charms</h1>
-            </div>
-            <div class="level-right">
-                <button class="button level-item" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
-                <button class="button level-item" onclick={()=>{goto(resolve('/activities/create'))}}>Create New Event</button>
-            </div>
-        </div>
-        {#if pastActivities.length != 0}
-            <CharmDisplay activities={pastActivities}></CharmDisplay>
-        {:else}
-            <p>Attend events to collect charms!</p>
-        {/if}
+
+    <div class="buttons is-right">
+        <a class="button is-primary" href={resolve('/activities/create')}>Create New Event</a>
     </div>
+
+    <CharmCollection activities={pastActivities} />
+
     <div id='friends'>
         <div id='friendsList'>
             <div class="level">
@@ -77,6 +67,22 @@
 </div>
 
 <style>
+    #dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    #dashboard > .buttons {
+        margin-bottom: 0;
+    }
+
+    #activities {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
     .preview {
         display: flex;
         gap: 1em;
