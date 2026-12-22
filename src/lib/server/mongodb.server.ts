@@ -120,7 +120,7 @@ export async function getPastActivities(limit=0, accountIds: string[]) {
         date: { $lt: new Date() },
         ...pFilter
     };
-    const results = activities.find(filter).sort({ date: -1 });
+    const results = activities.find(filter).sort({ date: 1 });
     if (limit > 0) {
         results.limit(limit);
     }
