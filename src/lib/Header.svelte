@@ -50,7 +50,7 @@
 	<div class="navbar-brand">
 		<a id="logo" href={loggedIn ? resolve('/dashboard') : resolve('/')}>
 			<figure class="image is-64x64">
-				<img src={favicon} alt="Charms logo" />
+				<img src={favicon} alt="Charms logo"/>
 			</figure>
 		</a>
 	</div>
