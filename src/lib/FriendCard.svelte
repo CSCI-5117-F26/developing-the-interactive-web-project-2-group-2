@@ -6,6 +6,11 @@
 	let friend = $derived(props.friend);
     let compact = $derived(props.compact === true);
     let friendName = $derived(String(friend?.name ?? 'Unknown'));
+	let displayName = $derived.by(() => {
+	    const characters = Array.from(friendName);
+	    if (!compact || characters.length <= 10) return friendName;
+	    return `${characters.slice(0, 9).join('').trimEnd()}…`;
+	});
 
 	function extractId(val: unknown): string {
 		if (!val) return '';
@@ -27,9 +32,14 @@
     <div class="friend-card-content" class:card={!compact}>
         <ProfilePic src={typeof friend?.image === 'string' ? friend.image : undefined} size={48} />
         {#if friendId}
-            <a class="friend-name" href={resolve('/friends/[id]', {id: friendId})}>{friendName}</a>
+            <a
+                class="friend-name"
+                href={resolve('/friends/[id]', {id: friendId})}
+                aria-label={compact ? friendName : undefined}
+                title={compact ? friendName : undefined}
+            >{displayName}</a>
         {:else}
-            <span class="friend-name">{friendName}</span>
+            <span class="friend-name" title={compact ? friendName : undefined}>{displayName}</span>
         {/if}
     </div>
 </div>
@@ -74,7 +84,9 @@
 
     .friend-card-compact .friend-name {
         max-width: 4.5rem;
-        overflow-wrap: anywhere;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         color: var(--charm-black);
         font-family: var(--bulma-body-family);
         font-size: 0.65rem !important;
