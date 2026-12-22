@@ -85,6 +85,7 @@ Individual Friend: View another user's profile. Can add them as a friend. If the
 Please do not document required libraries (e.g., VUE, Firebase, vuefire).**
 
 * Library or service name: description of use
+* Bulma: responsive CSS library
 * Lucide: Open source icon library
 * Emoji-Picker-Element: lightweight emoji picker
 
