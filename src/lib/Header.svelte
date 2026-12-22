@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BellRing from '@lucide/svelte/icons/bell-ring';
+	import BellOff from '@lucide/svelte/icons/bell-off';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -71,7 +73,13 @@
 					// could make it so disabled={isSubscribed}
 					id="notificationButton"
 				>
-					{isSubscribed ? 'Notifications On ✓' : 'Notifications'}
+					{#if isSubscribed}
+					<BellRing />
+					{:else}
+					<BellOff />
+					{/if}
+					
+					<!-- {isSubscribed ? 'Notifications On ✓' : 'Notifications'} -->
 				</button>
 				<button class="button is-primary" onclick={signout}>Logout</button>
 			{/if}
