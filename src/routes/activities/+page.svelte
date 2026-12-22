@@ -8,6 +8,7 @@
     let {data} = $props();
     let { activities } = $derived(data);
     let filter = $derived(page.url.searchParams.get('filter'));
+    let schedule = $derived(page.url.searchParams.get('schedule') ?? 'all');
 
     let query = $state(page.url.searchParams.get('query') ?? '');
 </script>
@@ -18,6 +19,7 @@
             <div class="level-left">
                 <div class="level-item buttons activity-filters" aria-label="Activity filters">
                     <button class="button" class:is-active={filter == null} onclick={()=>{goto(resolve('/activities'))}}>All</button>
+                    <button class="button" class:is-active={filter === 'unscheduled'} onclick={() => goto(resolve('/activities?filter=unscheduled'))}>Unscheduled </button>
                     <button class="button" class:is-active={filter === 'upcoming'} onclick={()=>{goto(resolve('/activities?filter=upcoming'))}}>Upcoming</button>
                     <button class="button" class:is-active={filter === 'new'} onclick={()=>{goto(resolve('/activities?filter=new'))}}>New</button>
                 </div>
@@ -26,6 +28,9 @@
             <div class="level-right">
                 <div class="level-item" id="search">
                     <form method="GET" action="/activities">
+                        {#if filter}
+                            <input type="hidden" name="filter" value={filter} />
+                        {/if}
                         <div class="field has-addons">
                             <div class="control is-expanded">
                                 <Search class="search-icon" aria-hidden="true" />
@@ -33,13 +38,32 @@
                                     class="input"
                                     type="search"
                                     name="query"
-                                    placeholder="Search activities"
+                                    placeholder="Search all activities"
                                     bind:value={query}
                                 />
                             </div>
                             <div class="control">
                                 <button class="button is-primary" type="submit">Search</button>
                             </div>
+                            <div class="control">
+                                <div class="select">
+                                    <select value={schedule}
+                                        onchange={(event) => {
+                                            const value = event.currentTarget.value;
+                                            const params = new URLSearchParams(page.url.searchParams);
+
+                                            params.delete('filter');
+                                            params.set('schedule', value);
+                                            goto(resolve(`/activities?${params.toString()}`));
+                                        }}
+                                    >
+                                        <option value="all">My activities: All</option>
+                                        <option value="scheduled">Scheduled</option>
+                                        <option value="unscheduled">Unscheduled</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
                         </div>
                     </form>
                 </div>
@@ -89,7 +113,7 @@
     }
 
     #search {
-        width: min(420px, 100%);
+        width: min(600px, 100%);
     }
 
     #search form {
