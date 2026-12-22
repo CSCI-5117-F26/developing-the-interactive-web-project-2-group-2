@@ -4,6 +4,8 @@
 
     let props = $props();
 	let friend = $derived(props.friend);
+    let compact = $derived(props.compact === true);
+    let friendName = $derived(String(friend?.name ?? 'Unknown'));
 
 	function extractId(val: unknown): string {
 		if (!val) return '';
@@ -21,37 +23,72 @@
 	);
 </script>
 
-<div id='friendCard'>
-    <div class="card" id='card'>
+<div class='friend-card' class:friend-card-compact={compact} role={compact ? 'listitem' : undefined}>
+    <div class="friend-card-content" class:card={!compact}>
         <ProfilePic src={typeof friend?.image === 'string' ? friend.image : undefined} size={48} />
         {#if friendId}
-            <a href={resolve('/friends/[id]', {id: friendId})}><h1>{friend.name}</h1></a>
+            <a class="friend-name" href={resolve('/friends/[id]', {id: friendId})}>{friendName}</a>
         {:else}
-            <h1>{friend?.name ?? 'Unknown'}</h1>
+            <span class="friend-name">{friendName}</span>
         {/if}
     </div>
 </div>
 
 <style>
-    /* TODO: make cards bigger, same size, and center image */
-    #friendCard {
+    .friend-card {
         display: flex;
+        flex: 0 1 12rem;
+        min-width: 0;
     }
 
-    h1 {
-        font-size: 1.5rem !important;
+    .friend-card-content {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 10rem;
+        padding: 1rem;
+        text-align: center;
     }
 
-    #card {
-        background-color: var(--charm-box);
-        padding: 1em;
+    .friend-name {
+        margin: 0;
+        color: var(--charm-hot-pink);
+        font-size: 1rem !important;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .friend-card-compact {
+        flex: 0 0 4.5rem;
+    }
+
+    .friend-card-compact .friend-card-content {
+        min-height: 0;
+        gap: 0.2rem;
+        padding: 0;
+    }
+
+    .friend-card-compact .friend-name {
+        max-width: 4.5rem;
+        overflow-wrap: anywhere;
+        color: var(--charm-black);
+        font-family: var(--bulma-body-family);
+        font-size: 0.65rem !important;
+        font-weight: 400;
+        line-height: 1.2;
     }
 
     a {
-	color: var(--charm-hot-pink); 
+        color: var(--charm-hot-pink);
     }
 
     a:hover {
         color: #ff2ea6;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
     }
 </style>
