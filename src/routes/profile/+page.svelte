@@ -34,7 +34,19 @@
 		</ProfileHeader>
 
 		{#if showEdit}
-			<div class="edit-form"><ProfileForm {profile} {form} /></div>
+			<div class="edit-form">
+				{#if showEdit}
+					<ProfileForm
+						{profile}
+						{form}
+						onSaved={() => showEdit = false}
+					/>
+				{:else}
+					<button onclick={() => showEdit = true}>
+						Edit Profile
+					</button>
+				{/if}
+			</div>
 		{/if}
 	</section>
 

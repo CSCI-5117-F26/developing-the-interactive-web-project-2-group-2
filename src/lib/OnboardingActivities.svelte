@@ -24,30 +24,27 @@
 
 <style>
 	#options {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
 		gap: var(--med-gap) 2rem;
-		margin-bottom: var(--med-gap);
 	}
 
 	.option-card {
 		display: flex;
-		flex-direction: row;
 		align-items: center;
-		flex: 0 0 auto;
-		width: fit-content;
-		max-width: 100%;
 		gap: 0.6rem;
-		padding: var(--small-gap) 1rem;
+		padding: var(--small-gap);
 		background: var(--charm-box);
 		border: var(--charm-border);
 	}
 
-	.option-card input[type='checkbox'] {
-		flex: 0 0 1em;
-		width: 1em;
-		height: 1em;
-		margin: 0;
+	.option input {
+		width: auto;
+	}
+
+	@media (max-width: 700px) {
+		.options {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

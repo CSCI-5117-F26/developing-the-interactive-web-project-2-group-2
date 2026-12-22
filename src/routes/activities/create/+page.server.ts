@@ -5,41 +5,6 @@ import { fail, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/auth.ts';
 import { put } from '@vercel/blob';
 
-import christmasImg from '#lib/assets/activities/celebrations/christmas.png';
-import halloweenImg from '#lib/assets/activities/celebrations/halloween.jpg';
-import newYearImg from '#lib/assets/activities/celebrations/new_year.png';
-import valentinesImg from '#lib/assets/activities/celebrations/valentine.png';
-import birthdayImg from '#lib/assets/activities/celebrations/birthday.png';
-
-import cookingImg from '#lib/assets/activities/indoor/cooking.png';
-import diningImg from '#lib/assets/activities/indoor/dining.png';
-import gamesImg from '#lib/assets/activities/indoor/games.png';
-import movieImg from '#lib/assets/activities/indoor/movie.png';
-import studyImg from '#lib/assets/activities/indoor/study.png';
-
-import bikingImg from '#lib/assets/activities/outdoor/bicyling.png';
-import campingImg from '#lib/assets/activities/outdoor/camping.jpg';
-import hikingImg from '#lib/assets/activities/outdoor/hiking.png';
-import iceSkatingImg from '#lib/assets/activities/outdoor/ice_skating.png';
-
-let defaultImgs: Record<string, string> = {
-    cooking: cookingImg,
-    dining: diningImg,
-    games: gamesImg,
-    movie: movieImg,
-    study: studyImg,
-    biking: bikingImg,
-    camping: campingImg,
-    hiking: hikingImg,
-    'ice-skating': iceSkatingImg,
-    christmas: christmasImg,
-    halloween: halloweenImg,
-    'new-year': newYearImg,
-    valentines: valentinesImg,
-    birthday: birthdayImg
-};
-
-
 export const load: PageServerLoad = async ({ request, url }) => {
 	const session = await auth.api.getSession({ headers: request.headers });
 	const friends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
@@ -104,6 +69,12 @@ export const actions = {
 		const image = formData.get('image');
 		const defaultImg = String(formData.get('defaultImg') ?? '');
 		let imageUrl: string | null = null;
+
+		const validDefaultImages = new Set([
+            'cooking', 'dining', 'games', 'movie', 'study',
+            'biking', 'camping', 'hiking', 'ice-skating',
+            'christmas', 'halloween', 'new-year', 'valentines', 'birthday'
+        ]);
 	
 		if (image instanceof File && image.size > 0) {
 			if (!image.type.startsWith('image/')) {
@@ -120,27 +91,24 @@ export const actions = {
 			imageUrl = blob.url;
 			// console.log('Uploaded activity image:', imageUrl);
 		}
-		else if (defaultImg) {
-			if (!defaultImgs[defaultImg]) {
-				return fail(400, { error: 'Invalid default image.' });
-			}
-			imageUrl = defaultImgs[defaultImg];	
+		else if (defaultImg && !validDefaultImages.has(defaultImg)) {
+			return fail(400, { error: 'Invalid default image.' });
 		}
-
 		const activity = {
-			title: title,
-			description: description,
-			date: date,
-			location: location,
-			size: size,
+			title,
+			description,
+			date,
+			location,
+			size,
 			participants: [],
 			image: imageUrl,
+			defaultImage: imageUrl ? null : (defaultImg || null),
 			scheduled: false,
 			complete: false,
 			creator: new ObjectId(session?.user.id),
-			charmColor: charmColor,
-			charmEmoji: charmEmoji
-		}
+			charmColor,
+			charmEmoji
+		};
 		await db.createActivity(activity, participants);
 		redirect(303, '/activities');
 	}

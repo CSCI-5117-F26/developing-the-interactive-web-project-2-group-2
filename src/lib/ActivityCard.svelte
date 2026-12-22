@@ -1,15 +1,16 @@
 <script lang='ts'>
     import {resolve} from '$app/paths';
     import Charm from './Charm.svelte';
-    import defaultActivityImg from '#lib/assets/activities/default_activity_img.jpg';
+    import { getActivityImage } from '#lib/activityImages.ts';
+    import ProfilePic from '#lib/ProfilePic.svelte';
 
     let props = $props();
     let activity = $derived(props.activity);
-    let ownerName = $derived(
-      props.username ??
+    let ownerName = $derived( props.username ??
+      activity.creatorProfile?.name ??
       activity.participants?.find(
-        (participant: { id: { $oid: string }; name: string }) =>
-          participant.id.$oid === activity.creator.$oid
+          (participant: { id: { $oid: string }; name: string }) =>
+              participant.id.$oid === activity.creator.$oid
       )?.name ??
       'Unknown'
     );
@@ -18,7 +19,7 @@
 <div class="card">
   <div class="card-image">
     <figure class="image activity-image">
-      <img src={activity.image || defaultActivityImg} alt={`${activity.title} image`} />
+      <img src={getActivityImage(activity)} alt={`${activity.title} image`} />
     </figure>
   </div>
   <div class="card-content">
@@ -31,7 +32,8 @@
       </p>
       <div class="activity-footer">
         <div class="activity-owner">
-          <span class="activity-avatar" aria-hidden="true"></span> <!-- need to change this to user pfp later -->
+          <ProfilePic size={40}
+          src={ typeof activity.creatorProfile?.image === 'string' ? activity.creatorProfile.image : undefined }/>
           <span class="activity-owner-name">{ownerName}</span>
         </div>
         {#if activity.date != null}
@@ -112,18 +114,6 @@
   min-width: 0;
   gap: 0.75rem;
   font-weight: 700;
-}
-
-.activity-avatar {
-  display: inline-flex;
-  flex: 0 0 2.5rem;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: var(--charm-border);
-  border-radius: 50%;
-  background-color: var(--charm-pink);
 }
 
 .activity-owner-name {

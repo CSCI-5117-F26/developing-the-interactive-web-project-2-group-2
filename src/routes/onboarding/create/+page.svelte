@@ -13,5 +13,5 @@
         <span>Back</span>
     </button>
     <CreateActivity friends={data.friends}/>
-    <button class="button is-primary onboarding-skip" onclick={()=>{goto(resolve('/onboarding/friends'))}}>Skip</button>
+    <button class="button is-primary" onclick={()=>{goto(resolve('/onboarding/friends'))}}>Skip</button>
 </div>

@@ -1,10 +1,12 @@
 <script lang="ts">
+    import { defaultProfiles } from '#lib/profileImages.ts';
 	let { size = 64, src = undefined }: { size?: number; src?: string } = $props();
+	let imageSrc = $derived(src?.startsWith('default:') ? defaultProfiles[src.slice('default:'.length)] : src);
 </script>
 
 <div class="image" id="ProfilePic" style:--size="{size}px">
-	{#if src}
-		<img {src} alt="" />
+	{#if imageSrc}
+		<img src={imageSrc} alt="" />
 	{/if}
 </div>
 
@@ -19,9 +21,11 @@
 		border-radius: 50%;
 	}
 
-	img {
+	#ProfilePic img {
+		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: center;
 	}
 </style>

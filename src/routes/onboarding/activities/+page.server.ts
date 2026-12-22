@@ -10,7 +10,7 @@ export async function load({request}) {
         error(400, 'User not found');
     }
 
-    let activities = await db.getNewActivities(16, userId);
+    let activities = await db.getNewActivities(8, userId);
     return {activities: activities};
 }
 
