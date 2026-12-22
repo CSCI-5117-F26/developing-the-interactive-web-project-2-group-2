@@ -103,7 +103,7 @@
         <label class="label">Title <input class="input" type="text" name='title' required value={defaultTitle}></label>
         <label class="label">Date <input class="input" type="date" name="date" min={today}> </label>
         <label class="label">Location <input class="input" type='text' name='location'></label>
-        <label class="label">Number of participants <input class="input" type="number" name='size'></label>
+        <label class="label">Number of participants <input class="input" type="number" min="1" name='size'></label>
 		<input type="hidden" name="defaultImg" value={selectedDefaultImg} />
         <!-- TODO: allow users to enter multiple users' names -->
         <div>
