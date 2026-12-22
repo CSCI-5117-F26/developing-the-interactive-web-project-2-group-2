@@ -388,7 +388,7 @@
         margin: 0 auto;
     }
 
-    .detail-main {
+    .detail-main.columns:not(:last-child) {
         margin: 0;
     }
 
@@ -559,6 +559,7 @@
         .detail-footer {
             align-items: flex-start;
             flex-direction: column;
+            gap: 1.5rem;
         }
 
         .detail-footer form,
