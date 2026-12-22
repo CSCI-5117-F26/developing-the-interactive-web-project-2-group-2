@@ -55,11 +55,11 @@ export async function load({request, url, locals}) {
             return true;
         });
     }
-    const activitieProfiles = [];
+    const activitiesProfiles = [];
     for (const activity of activities) {
         const creatorProfile = await db.getProfile(activity.creator.$oid);
-        activitieProfiles.push({ ...activity, creatorProfile });
+        activitiesProfiles.push({ ...activity, creatorProfile });
     }
 
-    return {activities: activitieProfiles, filter, schedule, query}
+    return {activities: activitiesProfiles, filter, schedule, query}
 }
