@@ -16,6 +16,11 @@ export async function load({request, url, locals}) {
     } else if (query != null) {
         activities = await db.getActivities(query);
     }
+    const activitieProfiles = [];
+    for (const activity of activities) {
+        const creatorProfile = await db.getProfile(activity.creator.$oid);
+        activitieProfiles.push({ ...activity, creatorProfile });
+    }
 
-    return {activities: activities}
+    return {activities: activitieProfiles}
 }
