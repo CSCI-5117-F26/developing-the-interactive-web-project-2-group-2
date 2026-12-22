@@ -47,6 +47,10 @@
         </div>
     </div>
 
+    <div class="buttons is-right activity-create">
+        <a class="button is-primary" href={resolve('/activities/create')}>Create New Event</a>
+    </div>
+
     <div id='activitiesList'>
         {#each activities as activity}
         {@const creator = activity.participants.find(
@@ -60,6 +64,10 @@
 <style>
     #activity-toolbar {
         width: 100%;
+        margin-bottom: 1.5rem;
+    }
+
+    .activity-create {
         margin-bottom: 1.5rem;
     }
 
