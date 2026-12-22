@@ -8,6 +8,7 @@ export const load: PageServerLoad = async ({params, locals}) => {
     if (!locals.user) redirect(303, '/signin');
     const uid = locals.user.id;
     const friendId = params.id;
+    if (uid === friendId) redirect(303, '/profile')
     const userProfile = await db.getProfile(uid);
     const isFriend = userProfile?.friends?.some((id) => (id?.$oid ?? id) === friendId) ?? false;
     const profile = await db.getProfile(new ObjectId(friendId));
