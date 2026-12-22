@@ -9,7 +9,7 @@ export const load: PageServerLoad = async ({locals}) => {
     const upcomingActivities = await db.getUpcomingActivities(8, [uid]);
     const newActivities = await db.getNewActivities(8, uid);
     const pastActivities = await db.getPastActivities(0, [uid]);
-    const friends = await db.getFriends(8, uid);
+    const friends = await db.getFriends(0, uid);
 
     return {upcomingActivities, newActivities, pastActivities, friends};
 }

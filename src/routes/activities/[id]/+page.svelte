@@ -1,7 +1,7 @@
 <script lang='ts'>
-    import FriendCard from '#lib/FriendCard.svelte';
     import Charm from '#lib/Charm.svelte';
     import EditableCharm from '#lib/EditableCharm.svelte';
+    import ProfilePic from '#lib/ProfilePic.svelte';
     import { enhance } from '$app/forms';
     import { onMount } from 'svelte';
     import { goto, refreshAll } from '$app/navigation';
@@ -168,12 +168,22 @@
             imageInput.value = '';
         }
     }
+
+    function formatActivityDate(date: any): string {
+        if (!date?.$date) return '';
+        return new Date(date.$date).toLocaleDateString('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC'
+        });
+    }
 </script>
 
-<div id='activityPage' class="section pt-4">
-    <div id='topRowButtons' class='mb-5'>
-        <button class="button" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
-        <div id='editDeleteButton' class="buttons">
+<div id='activityPage'>
+    <div class="is-flex is-justify-content-space-between is-align-items-center mb-4">
+        <button class="button back-button" onclick={()=>{goto(resolve('/activities'))}}>All Activities</button>
+        <div class="buttons mb-0">
             {#if userId == activity.creator.$oid}
                 {#if editFlag == false}
                     <button class="button" onclick={()=>{editFlag = true}}>Edit</button>
@@ -184,55 +194,90 @@
             {/if}
         </div>
     </div>
-    <div id='activityInfo' class='box'>
+    <div class="box p-0">
         {#if editFlag == false}
-        <div id='mediaColumn' class='has-text-centered'>
-            <figure class="image">
-                <img class="act-img" src={getActivityImage(activity)} alt={`${activity.title} image`} />
-            </figure>
+        <div class="columns is-gapless detail-main">
+            <div class="column is-5 activity-media">
+                <figure class="activity-image">
+                    <img class="act-img" src={getActivityImage(activity)} alt={`${activity.title} image`} />
+                </figure>
+            </div>
+            <div class="column is-7">
+                <div class="p-4 activity-info">
+                <h1 class="title is-3">{activity.title}</h1>
+                <div class="tags mb-3">
+                    {#if activity.date != null}
+                        <span class='tag is-info'>{formatActivityDate(activity.date)}</span>
+                    {/if}
+                    {#if activity.location}
+                        <span class='tag location-tag'>{activity.location}</span>
+                    {/if}
+                    {#if activity.size}
+                        <span class='tag'>{String(activity.size).toLowerCase().includes('group') ? activity.size : 'Small group'}</span>
+                    {/if}
+                </div>
+                {#if activity.description}
+                    <p class="mb-4">{activity.description}</p>
+                {/if}
+                <div class="is-flex is-flex-wrap-wrap is-align-items-center participant-list">
+                    <strong class="going-label">Going</strong>
+                    {#if activity.participants?.length}
+                        {#each activity.participants as participant}
+                            <span class="tag is-rounded participant-chip">
+                                <ProfilePic src={typeof participant?.image === 'string' ? participant.image : undefined} size={26} />
+                                {#if participant.id}
+                                    <a href={resolve('/friends/[id]', {id: getParticipantId(participant.id)})}>{participant.name}</a>
+                                {:else}
+                                    <span>{participant.name}</span>
+                                {/if}
+                            </span>
+                        {/each}
+                    {:else}
+                        <p class='has-text-grey'>No current participants</p>
+                    {/if}
+                </div>
+                </div>
+            </div>
+        </div>
+        <div class="is-flex is-justify-content-space-between is-align-items-center p-3 detail-footer">
+            <div class="is-flex is-align-items-center charm-reward">
+                <Charm
+                    color={activity.charmColor || DEFAULT_CHARM_COLOR}
+                    emoji={activity.charmEmoji || DEFAULT_CHARM_EMOJI}
+                    size={2.75}
+                />
+                <div class="ml-3">
+                    <strong>Charm to earn</strong>
+                    <span>Finish this activity to add it to your shelf.</span>
+                </div>
+            </div>
             {#if activity.scheduled == false}
                 {#if userId == activity.creator.$oid}
-                <form method='POST' action='?/scheduled' use:enhance>
-                    <input class="input" type="hidden" name='id' value={activity._id.$oid}>
-                    <button class="button">Schedule!</button>
-                </form>
+                    <form method='POST' action='?/scheduled' use:enhance>
+                        <input class="input" type="hidden" name='id' value={activity._id.$oid}>
+                        <button class="button is-primary">Schedule It!</button>
+                    </form>
                 {:else if !searchParticipantsList(String(userId)) && !requestSent}
-                <button class="button" onclick={join}>Ask to Join!</button>
+                        <button class="button is-primary" onclick={join}>Ask to Join</button>
                 {/if}
+            {:else}
+                <span class="scheduled-label">Scheduled</span>
             {/if}
         </div>
-        <div id="info-col">
-            <h1 class='title is-3 mb-3'>{activity.title}</h1>
-            <Charm color={activity.charmColor} emoji={activity.charmEmoji}></Charm>
-            <div id='friendsList' class='mb-4'>
-                {#if activity.participants?.length}
-                    {#each activity.participants as participant}
-                        <FriendCard friend={participant}/>
-                    {/each}
-                {:else}
-                    <p class='has-text-grey'>No current participants</p>
-                {/if}
-            </div>
-            <div id='details' class='tags mb-4'>
-                {#if activity.date != null}
-                    <span  class='tag is-info'>
-                        {new Date(activity.date.$date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
-                    </span>
-                {/if}
-                <span class='tag'>{activity.location}</span>
-                <span class='tag'>{activity.size}</span>
-            </div>
-            <p class='content'>{activity.description}</p>
-        </div>
         {:else}
-        <form id="editForm" method='POST' action="?/edit" enctype="multipart/form-data" use:enhance={update}>
+        <form id="editForm" class="columns is-gapless" method='POST' action="?/edit" enctype="multipart/form-data" use:enhance={update}>
             <input type='hidden' name='editFlag' bind:value={editFlag}/>
             <input type="hidden" name="charmColor" value={charmColor} />
 		    <input type="hidden" name="charmEmoji" value={charmEmoji} />
             <input type="hidden" name="timezone" value={timezone} />
             <input type="hidden" name="defaultImg" value={selectedDefaultImg} />
-            <div id="img-col">
-                <p class="label">Activity Image</p>
+            <div class="column is-5 edit-image-panel">
+                {#if imagePreview}
+                    <div class="edit-image-preview">
+                        <img class="image-preview" src={imagePreview} alt={`${activity.title} image preview`} />
+                    </div>
+                {/if}
+                <div class="p-4">
                 <div class="file">
                     <label class="file-label">
                         <input bind:this={imageInput} class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}/>
@@ -246,8 +291,8 @@
                 </div>
                 <!-- The themes ideas for default images like indoor, outdoor, celebrations are generated using AI help, images are from https://www.magnific.com -->
                 <div>
-                    <p class="label mb-2">Choose a default image</p>
-                    <div class="theme-buttons">
+                    <p class="label">Choose a default image</p>
+                    <div class="buttons are-small">
                         {#each themeNames as theme}
                             <button type="button" class="button" class:is-primary={selectedTheme === theme} aria-pressed={selectedTheme === theme} onclick={() => selectTheme(theme)}>
                                 {theme}
@@ -265,36 +310,43 @@
                         </div>
                     {/if}
                 </div>
-                {#if imagePreview}
-                    <div>
-                        <p class="label">Activity image preview</p>
-                        <img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
-                    </div>
-            {/if}
+                </div>
             </div>
-        <div>
-                <h1><label class="label">Title <input class="input" type="text" name='title' bind:value={activity.title}/></label></h1>
-                <EditableCharm bind:color="{charmColor}" bind:emoji="{charmEmoji}"></EditableCharm>
-                <div id='friendsList' class="mb-4">
-                    <label class="label">
-                        Participants
-                        <div class="select">
-                            <select bind:value={selectedFriendId}>
-                                <option class="option" value="">Add a friend</option>
-                                {#each friendsToAdd as friend}
-                                    <option value={getParticipantId(friend.accountId)}>{friend.name}</option>
-                                {/each}
-                            </select>
-                        </div>
+            <div class="column is-7">
+                <div class="p-4 edit-info-panel">
+                <div class="is-flex is-align-items-flex-end edit-title-row">
+                    <label class="label is-flex-grow-1 mr-4">
+                        Title
+                        <input class="input" type="text" name='title' bind:value={activity.title}/>
                     </label>
-                    <button class="button" type="button" onclick={addFriend}>Add</button>
-
-                    <ul class="mt-2">
+                    <div class="is-flex is-flex-direction-column is-align-items-center">
+                        <span class="label">Charm</span>
+                        <EditableCharm bind:color="{charmColor}" bind:emoji="{charmEmoji}" size={3}></EditableCharm>
+                      </div>
+                    </div>
+                <div class="field">
+                    <label class="label">Participants</label>
+                    <div class="field has-addons">
+                        <div class="control is-expanded">
+                            <div class="select is-fullwidth">
+                                <select bind:value={selectedFriendId}>
+                                    <option class="option" value="">Add a friend</option>
+                                    {#each friendsToAdd as friend}
+                                        <option value={getParticipantId(friend.accountId)}>{friend.name}</option>
+                                    {/each}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="control">
+                            <button class="button" type="button" onclick={addFriend}>Add</button>
+                        </div>
+                    </div>
+                    <ul class="is-flex is-flex-wrap-wrap participant-list edit-participant-list">
                         {#each participantsList as participant}
-                            <li class="mt-2">
+                            <li class="tag is-rounded">
                                 {participant.name}
                                 {#if getParticipantId(participant.id) !== getParticipantId(activity.creator)}
-                                    <button class="button is-danger is-small" type="button" onclick={() => removeFriend(participant.id)}>Remove</button>
+                                    <button class="button is-small is-danger is-rounded" type="button" onclick={() => removeFriend(participant.id)} aria-label={`Remove ${participant.name}`}>×</button>
                                 {:else}
                                     <span class="tag is-info">Creator</span>
                                 {/if}
@@ -302,99 +354,218 @@
                         {/each}
                     </ul>
                 </div>
-                <div id='details' class="field is-grouped is-grouped-multiline mb-4">
-                    <label class="label mr-3">Date <input class="input" type="date" name="date" min={today} bind:value={dateString}/></label>
-                    <label class="label mr-3">Location <input class="input" type="text" name='location' bind:value={activity.location}/></label>
-                    <label class="label">Size <input class="input" type="number" name='size' bind:value={activity.size}></label>
+                <div class="columns is-variable is-2 mb-0">
+                    <div class="column">
+                        <label class="label">Date <input class="input" type="date" name="date" min={today} bind:value={dateString}/></label>
+                    </div>
+                    <div class="column">
+                        <label class="label">Location <input class="input" type="text" name='location' bind:value={activity.location}/></label>
+                    </div>
+                    <div class="column is-3">
+                        <label class="label">Size <input class="input" type="number" name='size' bind:value={activity.size}></label>
+                    </div>
                 </div>
-                <label class="label">Description <textarea class="textarea" name='description'>{activity.description}</textarea></label>
-                <button class="button is-primary mt-3">Save</button>
+                <div class="field">
+                    <label class="label">Description</label>
+                    <div class="control">
+                        <textarea class="textarea" name='description'>{activity.description}</textarea>
+                    </div>
+                </div>
+                <div class="buttons is-right edit-actions">
+                    <button type="button" class="button" onclick={() => {editFlag = false}}>Cancel</button>
+                    <button class="button is-primary">Save</button>
+                </div>
+                </div>
             </div>
         </form>
         {/if}
     </div>
 </div>
 
-<style> 
-    #topRowButtons { 
-        display: flex; 
-        justify-content: space-between; 
-        align-items: center; 
-        gap: 1rem; 
-    } 
+<style>
+    #activityPage {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
 
-    #activityInfo { 
-        display: grid; 
-        grid-template-columns: 240px 1fr; 
-        gap: 2rem; 
-        align-items: start; 
-    } 
+    .detail-main.columns:not(:last-child) {
+        margin: 0;
+    }
 
-    #friendsList { 
-        display: flex; 
-        gap: 0.75rem; 
-        flex-wrap: wrap; 
-        align-items: center; 
-    } 
+    .activity-media {
+        position: relative;
+        min-height: 320px;
+        overflow: hidden;
+        border-right: var(--charm-border);
+        background: linear-gradient(135deg, #fff1b8, #fff4ca 55%, #cfeafd);
+    }
 
-    #editForm { 
-        grid-column: 1 / -1; 
-        display: grid; 
-        grid-template-columns: 240px 1fr minmax(0, 1fr); 
-        gap: 2rem; 
-    } 
+    .activity-image {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+    }
 
-    @media (max-width: 768px) { 
-        #activityInfo, 
-        #editForm { 
-            grid-template-columns: 1fr; 
-        } 
-    } 
-    #img-col,
-    #info-col {
+    .act-img,
+    .edit-image-preview img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .participant-list {
+        gap: 0.5rem;
+    }
+
+    .going-label {
+        flex-basis: 100%;
+    }
+
+    .participant-chip {
+        height: auto;
+        gap: 0.35rem;
+        padding: 0.15rem 0.55rem 0.15rem 0.15rem;
+    }
+
+    .participant-chip :global(#ProfilePic) {
+        width: 26px;
+        height: 26px;
+    }
+
+    .participant-chip a,
+    .participant-chip span {
+        white-space: nowrap;
+    }
+
+    .detail-footer {
+        border-top: var(--charm-border);
+    }
+
+    .charm-reward strong,
+    .charm-reward span {
+        display: block;
+    }
+
+    .edit-image-panel {
+        min-width: 0;
+        border-right: var(--charm-border);
+        background: linear-gradient(135deg, #fff1b8, #fff4ca 55%, #cfeafd);
+    }
+
+    .edit-image-preview {
+        height: 250px;
+        overflow: hidden;
+        border-bottom: var(--charm-border);
+    }
+
+    .edit-info-panel {
         min-width: 0;
     }
-    .image-preview {
-        width: 90%;
+
+    .edit-title-row {
+        gap: 1rem;
     }
+
+    .edit-title-row > label {
+        min-width: 0;
+    }
+
+    .edit-title-row .input {
+        font-family: 'Bitcount Grid Double', monospace;
+        font-size: 1.25rem;
+    }
+
+    .edit-title-row > div :global(button) {
+        padding: 0;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .edit-participant-list {
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .edit-participant-list li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        height: auto;
+        padding: 0.15rem 0.25rem 0.15rem 0.65rem;
+    }
+
+    .edit-participant-list .button {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        line-height: 1;
+    }
+
+    .edit-actions {
+        padding-top: 0.75rem;
+        border-top: var(--charm-border);
+    }
+
     .image-gallery {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 12px;
-        margin: 10px 0 20px;
+        gap: 0.75rem;
+        margin: 0.75rem 0;
     }
 
     .thumbnail-button {
         width: 100%;
         aspect-ratio: 4 / 3;
         padding: 0;
-        border: 2px solid transparent;
-        border-radius: 8px;
         overflow: hidden;
-        cursor: pointer;
-        background: none;
+        border: 2px solid transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
     }
 
     .thumbnail-button img {
+        display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        display: block;
     }
-    .selected-image {
-        border: 3px solid #34657F;
+
+    .thumbnail-button.selected-image {
+        border-color: #34657f !important;
     }
-    .theme-buttons {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 8px;
-        margin: 10px 0 20px;
+
+    @media (max-width: 768px) {
+        .activity-media {
+            min-height: 230px;
+            border-right: 0;
+            border-bottom: var(--charm-border);
+        }
+
+        .edit-image-panel {
+            border-right: 0;
+            border-bottom: var(--charm-border);
+        }
+
+        .edit-image-preview {
+            height: 220px;
+        }
     }
-    .theme-buttons .button {
-        flex: 1;
-        min-width: 0;
-        padding-left: 8px;
-        padding-right: 8px;
-        font-size: 0.85rem;
+
+    @media (max-width: 520px) {
+        .detail-footer {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detail-footer form,
+        .detail-footer form .button,
+        .detail-footer > .button {
+            width: 100%;
+        }
     }
-</style> 
+</style>
