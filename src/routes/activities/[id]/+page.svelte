@@ -12,48 +12,56 @@
     let {data} = $props();
     let {activity, userId} = $derived(data);
     let availableFriends = $derived(data.availableFriends ?? []);
+    let participantsList = $state([...activity.participants]);
+    function getParticipantId(id: any): string {
+        return String(id?.$oid ?? id);
+    }
+    let friendsToAdd = $derived(availableFriends.filter(
+        (friend: any) =>
+        !participantsList.some( (participant) => getParticipantId(participant.id) === getParticipantId(friend.accountId) )
+        )
+    );
 
     let editFlag = $state(false);
     let dateString = $state('');
     if (activity.date != null) {
         dateString = String(activity.date.$date).slice(0, 10);
     }
-    let participantsList = $derived(activity.participants);
+    
     let selectedFriendId = $state('');
     let requestSent = $state(false);
 	let charmColor = $state(activity.charmColor || DEFAULT_CHARM_COLOR);
 	let charmEmoji = $state(activity.charmEmoji || DEFAULT_CHARM_EMOJI);
 
     function addFriend() {
-        if (selectedFriendId == '') return;
+        if (!selectedFriendId) return;
+        // console.log(selectedFriendId);
 
-        console.log(selectedFriendId);
-
-        const alreadyInList = participantsList.some((p) => String(p.id?.$oid ?? p.id) === selectedFriendId);
-        if (alreadyInList) return;
-
-        const friend = availableFriends.find((f: any) => f.accountId.$oid == selectedFriendId);
-        console.log(friend);
+        const alreadyInList = participantsList.some((p) => getParticipantId(p.id) === selectedFriendId);
+        if (alreadyInList) {
+            selectedFriendId = '';
+            return;
+        }
+        const friend = availableFriends.find((f: any) => getParticipantId(f.accountId) === selectedFriendId);
+        // console.log(friend);
         if (friend) {
             participantsList = [...participantsList, { id: friend.accountId, name: friend.name }];
             selectedFriendId = '';
         }
-
-        console.log(participantsList);
+        selectedFriendId = '';
+        // console.log(participantsList);
     }
 
     function removeFriend(id: string) {
-        participantsList = participantsList.filter((p) => p.id != id);
+        if (getParticipantId(id) === getParticipantId(activity.creator)) {
+            return;
+        }
+        participantsList = participantsList.filter((p) => getParticipantId(p.id) !== getParticipantId(id));
     }
 
     // helper function to serach participants list for specific user
     function searchParticipantsList(userId: string) {
-        for (const participant of participantsList) {
-            if (participant.id == userId) {
-                return true;
-            }
-        }
-        return false;
+        return participantsList.some( (participant) => getParticipantId(participant.id) === userId );
     }
 
     async function deleteActivity() {
@@ -273,8 +281,8 @@
                         <div class="select">
                             <select bind:value={selectedFriendId}>
                                 <option class="option" value="">Add a friend</option>
-                                {#each availableFriends ?? [] as friend}
-                                    <option value={friend.accountId.$oid}>{friend.name}</option>
+                                {#each friendsToAdd as friend}
+                                    <option value={getParticipantId(friend.accountId)}>{friend.name}</option>
                                 {/each}
                             </select>
                         </div>
@@ -285,7 +293,11 @@
                         {#each participantsList as participant}
                             <li class="mt-2">
                                 {participant.name}
-                                <button class="button is-danger is-small" type="button" onclick={() => removeFriend(participant.id)}>Remove</button>
+                                {#if getParticipantId(participant.id) !== getParticipantId(activity.creator)}
+                                    <button class="button is-danger is-small" type="button" onclick={() => removeFriend(participant.id)}>Remove</button>
+                                {:else}
+                                    <span class="tag is-info">Creator</span>
+                                {/if}
                             </li>
                         {/each}
                     </ul>

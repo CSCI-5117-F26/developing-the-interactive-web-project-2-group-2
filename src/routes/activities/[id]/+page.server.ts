@@ -24,19 +24,16 @@ export const load: PageServerLoad = async ({request, params}) => {
     }
     const availableFriends = userId ? await db.getFriends(0, userId) : [];
 
-    for (const friend of availableFriends) {
-        const participant = {
-            id: friend.accountId,
-            name: friend.name
-        };
-
-        const idx = activity.participants.indexOf(participant);
-        if (idx != -1) {
-            availableFriends.splice(idx, 1);
-        }
+    const participantIds = new Set<string>();
+    for (const participant of activity.participants) {
+        const id = String(participant.id?.$oid ?? participant.id);
+        participantIds.add(id);
     }
+    const filteredFriends = availableFriends.filter(
+        (friend) => !participantIds.has( String(friend.accountId?.$oid ?? friend.accountId) )
+    );
 
-	return { activity, availableFriends, userId };
+    return { activity, availableFriends: filteredFriends, userId };
 }
 
 export const actions = {

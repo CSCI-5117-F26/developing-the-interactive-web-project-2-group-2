@@ -24,6 +24,9 @@ export async function DELETE({request}) {
     if (!activity) {
         error(400, 'Activity does not exist');
     }
+    if (userId !== activity.creator.$oid) {
+        error(403, 'User must be creator to delete activity');
+    }
 
     const res = await db.deleteActivity(id);
     if (!res) {
@@ -65,30 +68,44 @@ export async function POST({request}) {
 
     const data = await request.json();
     const {list, activityId} = data;
-
+    if (!Array.isArray(list) || !activityId) {
+        error(400, 'Invalid participant list');
+    }
     const activity = await db.getActivity(activityId);
     if (!activity) {
         error(404, 'Could not find activity');
     }
 
-    if (userId != activity.creator.$oid) {
+    if (userId !== activity.creator.$oid) {
         error(400, 'User must be creator to add participants');
     }
 
+    let checkedUserIds = new Set<string>();
     let participants2 = [];
     let participantsIds: ObjectId[] = [];
     let creatorName = '';
     for (const participant of list) {
-        if (participant.id.$oid == activity.creator.$oid) {
+        const id = participant?.id?.$oid ?? participant?.id;
+        const participantId = String(id ?? '');
+        if (!ObjectId.isValid(participantId)) {
+            error(400, 'Invalid user ID for participant');
+        }
+        if (checkedUserIds.has(participantId)) {
+            error(400, 'This participant has already been added to the activity!');
+        }
+        if (typeof participant.name !== 'string' || !participant.name.trim()) {
+            error(400, 'Invalid participant name');
+        }
+        checkedUserIds.add(participantId);
+        if (participantId === activity.creator.$oid) {
             creatorName = participant.name;
         }
-
-        participantsIds.push(new ObjectId(participant.id.$oid));
-
-        participants2.push({
-            id: new ObjectId(participant.id.$oid),
-            name: participant.name
-        });
+        const participantObjectId = new ObjectId(participantId);
+        participantsIds.push(participantObjectId);
+        participants2.push({ id: participantObjectId, name: participant.name.trim() });
+    }
+    if (!checkedUserIds.has(userId)) {
+        error(400, 'Cannot remove the activity creator from the participant list.');
     }
     const res = await db.addParticipants(activityId, participants2);
 
