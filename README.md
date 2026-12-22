@@ -53,28 +53,29 @@ A single high-quality image capturing the entirety of the low-fidelity mockup fo
 
 **[Add a screenshot of each key page](https://stackoverflow.com/questions/10189356/how-to-add-screenshot-to-readmes-in-github-repository)
 along with a very brief caption:**
+
 Login:
 <img width="1505" height="900" alt="Screenshot 2026-12-22 at 9 49 13 AM" src="https://github.com/user-attachments/assets/8073a438-3c6b-4469-886a-3ec3a8c31b7c" />
 
-Dashboard: 
+Dashboard: Can view upcoming scheduled activities, a few new activities, and list of friends
 <img width="1497" height="888" alt="Screenshot 2026-12-22 at 9 47 37 AM" src="https://github.com/user-attachments/assets/80ba7631-d10e-4145-973e-116aa4b0dc3a" />
 
-Profile:
+Profile: Shows user's profile information. User can edit their name, profile picture, and bio. User can also view charms collected
 <img width="1503" height="890" alt="Screenshot 2026-12-22 at 9 48 32 AM" src="https://github.com/user-attachments/assets/7b0b8b21-1794-41a4-8677-cf74f884977c" />
 
 Create New Activity:
 <img width="1499" height="893" alt="Screenshot 2026-12-22 at 9 48 50 AM" src="https://github.com/user-attachments/assets/92d91700-640f-44ac-b287-6af5e589dad9" />
 
-Activity Page:
+Activity Page: View all activities created (by anyone). User can filter activities based on if scheduled, unscheduled, or new. They can also search the list of activities.
 <img width="1496" height="897" alt="Screenshot 2026-12-22 at 9 48 05 AM" src="https://github.com/user-attachments/assets/98c06d03-a4cb-4a96-be06-a45d43048e41" />
 
-Individual Activity:
+Individual Activity: View individual activity and see more information (e.g., time, location, how many participants, size, etc.). Any user can request to join. Creator of the activity can modify the activity. 
 <img width="1498" height="898" alt="Screenshot 2026-12-22 at 9 51 27 AM" src="https://github.com/user-attachments/assets/837784a4-2a61-42da-b8b4-d0c8832d2e97" />
 
-Friends Page:
+Friends Page: View current friends, search friends list, and add new friends. 
 <img width="1502" height="901" alt="Screenshot 2026-12-22 at 9 52 58 AM" src="https://github.com/user-attachments/assets/b8bbbc5b-313f-4a64-83c0-c8bdc6e2ad69" />
 
-Individual Friend:
+Individual Friend: View another user's profile. Can add them as a friend. If they are a friend, view charms collected between friend and user.
 <img width="1503" height="897" alt="Screenshot 2026-12-22 at 9 53 11 AM" src="https://github.com/user-attachments/assets/1ab2ae03-ebae-48a0-97c3-20f6f7d19488" />
 
 
