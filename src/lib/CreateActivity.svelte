@@ -170,7 +170,7 @@
 				<img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
 			</div>
 		{/if}
-        <button class="button">Create Activity</button>
+        <button class="button is-fullwidth">Create Activity</button>
     </form>
 </div>
 
