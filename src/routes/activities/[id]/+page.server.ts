@@ -18,12 +18,11 @@ webpush.setVapidDetails(
 export const load: PageServerLoad = async ({request, params}) => {
     const session = await auth.api.getSession({ headers: request.headers });
     const activity = await db.getActivity(params.id);
-    if (activity == null) {
+    const userId = session?.user.id;
+    if (!activity) {
         error(404, 'Activity not found');
     }
-
-    const userId = session?.user.id;
-    const availableFriends = session?.user?.id ? await db.getFriends(0, session.user.id) : [];
+    const availableFriends = userId ? await db.getFriends(0, userId) : [];
 
     for (const friend of availableFriends) {
         const participant = {
@@ -47,18 +46,18 @@ export const actions = {
             error(400, 'User is not allowed to schedule activity');
         }
 
-        const formData = await request.formData();
-        const id = String(formData.get('id'));
-
-        const res = await db.scheduleActivity(id);
-        if (res == false) {
-            error(400, 'Could not schedule task');
-        }
-
-        const activity = await db.getActivity(id);
+        const activity = await db.getActivity(String(params.id));
         if (!activity) {error(404, 'Could not find activity');}
+        if (activity.creator.$oid !== session.user.id) {
+            error(403, 'User is not allowed to edit this activity');
+        }
         const creator = await db.getProfile(activity.creator.$oid);
         if (!creator) {error(400, 'Could not find creator');}
+        
+        const res = await db.scheduleActivity(String(params.id));
+        if (res == false) {
+            error(400, 'Could not schedule activity');
+        }
 
         let participantsIds: ObjectId[] = [];
         for (const participant of activity.participants) {
@@ -86,13 +85,29 @@ export const actions = {
     edit: async ({request, params}) => {
         const session = await auth.api.getSession({headers: request.headers});
         if (!session?.user.id) {
-            error(400, 'User is not allowed to edit activity');
+            error(403, 'USer must be logged in to edit this activity');
         }
-
+        const activity = await db.getActivity(String(params.id));
+        if (!activity) {
+            error(404, 'Activity not found');
+        }
+        if (activity.creator.$oid !== session.user.id) {
+            error(403, 'User is not allowed to edit this activity');
+        }
         const formData = await request.formData();
         let modifiedActivity: any = {};
 
         const image = formData.get('image');
+        const defaultImg = String(formData.get('defaultImg') ?? '');
+        const validDefaultImages = new Set([
+            'cooking', 'dining', 'games', 'movie', 'study',
+            'biking', 'camping', 'hiking', 'ice-skating',
+            'christmas', 'halloween', 'new-year', 'valentines', 'birthday'
+        ]);
+
+        if (defaultImg && !validDefaultImages.has(defaultImg)) {
+            return fail(400, { error: 'Invalid default image.' });
+        }
         if (image instanceof File && image.size > 0) {
             if (image.size > 5 * 1024 * 1024) {
                 return fail(400, { error: 'Image must be smaller than 5MB.' });
@@ -106,6 +121,11 @@ export const actions = {
                 token: process.env.BLOB_READ_WRITE_TOKEN
             });
             modifiedActivity.image = blob.url;
+            modifiedActivity.defaultImage = null;
+        }
+        else if (defaultImg) {
+            modifiedActivity.image = null;
+            modifiedActivity.defaultImage = defaultImg;
         }
 
         let formDate = formData.get('date');
@@ -130,7 +150,7 @@ export const actions = {
 		}
 
         for (const key of formData.keys()) {
-            if (key === 'image'|| key === 'timezone' || key === 'editFlag') {
+            if (key === 'image'|| key === 'defaultImg' || key === 'timezone' || key === 'editFlag') {
                 continue;
             }
             const val = formData.get(key);

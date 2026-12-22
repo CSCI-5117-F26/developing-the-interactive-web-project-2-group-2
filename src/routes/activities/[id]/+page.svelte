@@ -7,7 +7,7 @@
     import { goto, refreshAll } from '$app/navigation';
     import {resolve} from '$app/paths';
     import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from '#lib/EditableCharm.svelte';
-    import { getActivityImage } from '#lib/activityImages.ts';
+    import { getActivityImage, defaultActivityImages } from '#lib/activityImages.ts';
 
     let {data} = $props();
     let {activity, userId} = $derived(data);
@@ -106,10 +106,13 @@
         }
     }
     let imagePreview = $state(getActivityImage(activity));
+    let imageInput: HTMLInputElement;
+    let selectedDefaultImg = $state(activity.defaultImage ?? '');
 	function updateImg(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		if (file) {
+            selectedDefaultImg = '';
 			imagePreview = URL.createObjectURL(file);
 		} 
 	}
@@ -121,7 +124,43 @@
 		today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 		timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 	});
-    </script>
+    // Default images grouped by theme
+    let themes = {
+        Indoor: [
+            { id: 'cooking', src: defaultActivityImages.cooking },
+            { id: 'dining', src: defaultActivityImages.dining },
+            { id: 'games', src: defaultActivityImages.games },
+            { id: 'movie', src: defaultActivityImages.movie },
+            { id: 'study', src: defaultActivityImages.study }
+        ],
+        Outdoor: [
+            { id: 'biking', src: defaultActivityImages.biking },
+            { id: 'camping', src: defaultActivityImages.camping },
+            { id: 'hiking', src: defaultActivityImages.hiking },
+            { id: 'ice-skating', src: defaultActivityImages['ice-skating'] }
+        ],
+        Holidays: [
+            { id: 'christmas', src: defaultActivityImages.christmas },
+            { id: 'halloween', src: defaultActivityImages.halloween },
+            { id: 'new-year', src: defaultActivityImages['new-year'] },
+            { id: 'valentines', src: defaultActivityImages.valentines },
+            { id: 'birthday', src: defaultActivityImages.birthday }
+        ]
+    };
+
+    let themeNames = Object.keys(themes) as (keyof typeof themes)[];
+    let selectedTheme = $state<keyof typeof themes | ''>('');
+    function selectTheme(theme: keyof typeof themes) {
+        selectedTheme = theme;
+    }
+    function selectDefaultImg(id: string, src: string) {
+        selectedDefaultImg = id;
+        imagePreview = src;
+        if (imageInput) {
+            imageInput.value = '';
+        }
+    }
+</script>
 
 <div id='activityPage' class="section pt-4">
     <div id='topRowButtons' class='mb-5'>
@@ -154,7 +193,7 @@
                 {/if}
             {/if}
         </div>
-        <div id='infoColumn'>
+        <div id="info-col">
             <h1 class='title is-3 mb-3'>{activity.title}</h1>
             <Charm color={activity.charmColor} emoji={activity.charmEmoji}></Charm>
             <div id='friendsList' class='mb-4'>
@@ -183,10 +222,12 @@
             <input type="hidden" name="charmColor" value={charmColor} />
 		    <input type="hidden" name="charmEmoji" value={charmEmoji} />
             <input type="hidden" name="timezone" value={timezone} />
-            <div class="replace-image-container">
+            <input type="hidden" name="defaultImg" value={selectedDefaultImg} />
+            <div id="img-col">
+                <p class="label">Activity Image</p>
                 <div class="file">
                     <label class="file-label">
-                        <input class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}>
+                        <input bind:this={imageInput} class="file-input" type="file" id="act-img" name="image" accept="image/*" onchange={updateImg}/>
                         <span class="file-cta">
                             <span class="file-label">
                                 <i class="fas fa-upload"></i>
@@ -195,14 +236,35 @@
                         </span>
                     </label>
                 </div>
+                <!-- The themes ideas for default images like indoor, outdoor, celebrations are generated using AI help, images are from https://www.magnific.com -->
+                <div>
+                    <p class="label mb-2">Choose a default image</p>
+                    <div class="theme-buttons">
+                        {#each themeNames as theme}
+                            <button type="button" class="button" class:is-primary={selectedTheme === theme} aria-pressed={selectedTheme === theme} onclick={() => selectTheme(theme)}>
+                                {theme}
+                            </button>
+                        {/each}
+                    </div>
+
+                    {#if selectedTheme !== ''}
+                        <div class="image-gallery">
+                            {#each themes[selectedTheme] as image}
+                                <button type="button" class:selected-image={selectedDefaultImg === image.id} class="thumbnail-button" onclick={() => selectDefaultImg(image.id, image.src)} >
+                                    <img src={image.src} alt={`${selectedTheme} activity option`} />
+                                </button>
+                            {/each}
+                        </div>
+                    {/if}
+                </div>
                 {#if imagePreview}
                     <div>
-                        <p class="label">Image Preview</p>
+                        <p class="label">Activity image preview</p>
                         <img class="image-preview" src={imagePreview} alt={`${imagePreview} image preview`} />
                     </div>
-                {/if}
+            {/if}
             </div>
-            <div>
+        <div>
                 <h1><label class="label">Title <input class="input" type="text" name='title' bind:value={activity.title}/></label></h1>
                 <EditableCharm bind:color="{charmColor}" bind:emoji="{charmEmoji}"></EditableCharm>
                 <div id='friendsList' class="mb-4">
@@ -228,7 +290,7 @@
                         {/each}
                     </ul>
                 </div>
-                <div id='details'  class="field is-grouped is-grouped-multiline mb-4">
+                <div id='details' class="field is-grouped is-grouped-multiline mb-4">
                     <label class="label mr-3">Date <input class="input" type="date" name="date" min={today} bind:value={dateString}/></label>
                     <label class="label mr-3">Location <input class="input" type="text" name='location' bind:value={activity.location}/></label>
                     <label class="label">Size <input class="input" type="number" name='size' bind:value={activity.size}></label>
@@ -266,7 +328,7 @@
     #editForm { 
         grid-column: 1 / -1; 
         display: grid; 
-        grid-template-columns: 240px 1fr; 
+        grid-template-columns: 240px 1fr minmax(0, 1fr); 
         gap: 2rem; 
     } 
 
@@ -276,4 +338,51 @@
             grid-template-columns: 1fr; 
         } 
     } 
+    #img-col,
+    #info-col {
+        min-width: 0;
+    }
+    .image-preview {
+        width: 90%;
+    }
+    .image-gallery {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin: 10px 0 20px;
+    }
+
+    .thumbnail-button {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        padding: 0;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        background: none;
+    }
+
+    .thumbnail-button img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .selected-image {
+        border: 3px solid #34657F;
+    }
+    .theme-buttons {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin: 10px 0 20px;
+    }
+    .theme-buttons .button {
+        flex: 1;
+        min-width: 0;
+        padding-left: 8px;
+        padding-right: 8px;
+        font-size: 0.85rem;
+    }
 </style> 

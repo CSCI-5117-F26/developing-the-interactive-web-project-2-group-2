@@ -71,21 +71,10 @@ export const actions = {
 		let imageUrl: string | null = null;
 
 		const validDefaultImages = new Set([
-			'cooking',
-			'dining',
-			'games',
-			'movie',
-			'study',
-			'biking',
-			'camping',
-			'hiking',
-			'ice-skating',
-			'christmas',
-			'halloween',
-			'new-year',
-			'valentines',
-			'birthday'
-		]);
+            'cooking', 'dining', 'games', 'movie', 'study',
+            'biking', 'camping', 'hiking', 'ice-skating',
+            'christmas', 'halloween', 'new-year', 'valentines', 'birthday'
+        ]);
 	
 		if (image instanceof File && image.size > 0) {
 			if (!image.type.startsWith('image/')) {

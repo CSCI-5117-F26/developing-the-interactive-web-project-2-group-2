@@ -1,7 +1,7 @@
 <script lang='ts'>
     import {resolve} from '$app/paths';
     import Charm from './Charm.svelte';
-    import { getActivityImage } from './activityImages.ts';
+    import { getActivityImage } from '#lib/activityImages.ts';
 
     let props = $props();
     let activity = $derived(props.activity);

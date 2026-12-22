@@ -2,8 +2,8 @@
     import {enhance} from "$app/forms";
 	import { onMount } from "svelte";
 	import EditableCharm from "./EditableCharm.svelte";
-	import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from "./EditableCharm.svelte";
-	import { defaultActivityImg, defaultActivityImages } from './activityImages.ts';
+	import { DEFAULT_CHARM_COLOR, DEFAULT_CHARM_EMOJI } from "#lib/EditableCharm.svelte";
+	import { defaultActivityImg, defaultActivityImages } from '#lib/activityImages.ts';
 
     let { friends = [], defaultTitle = "" } = $props();
 
@@ -162,8 +162,8 @@
 				{/each}
 			</div>
 		{/if}
-
 		</div>
+
 		{#if imagePreview}
 			<div>
 				<p class="label">Activity image preview</p>
@@ -194,20 +194,8 @@
 		gap: 1.5rem;
 	}
 
-	.activity-details {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem 1.25rem;
-	}
-
 	.activity-field-wide {
 		grid-column: 1 / -1;
-	}
-
-	.participants-section,
-	.image-section {
-		padding-top: 1.25rem;
-		border-top: var(--charm-border);
 	}
 
 	.charm-control {
