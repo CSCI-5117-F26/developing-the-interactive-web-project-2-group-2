@@ -93,14 +93,19 @@ function participantFilter(accountIds: string[]) {
 	return { $and: filter };
 }
 
-export async function getUpcomingActivities(limit=0, accountIds: string[]) {
-    if (typeof accountIds === "string") accountIds = [accountIds];
-    const pFilter = participantFilter(accountIds);
-    if (!pFilter) return [];
+export async function getUpcomingActivities(limit=0, accountIds?: string | string[]) {
     let today = new Date();
     today.setUTCHours(0, 0, 0, 0);
-    const filter = { scheduled: true, complete: false, date: { $gte: today }, ...pFilter };
+    const filter = { scheduled: true, complete: false, date: { $gte: today }};
+
+    if (accountIds !== undefined) {
+        const ids = typeof accountIds === 'string' ? [accountIds] : accountIds;
+        const pFilter = participantFilter(ids);
+        if (!pFilter) return [];
+        Object.assign(filter, pFilter);
+    }
     const results = activities.find(filter).sort({ date: 1 });
+
     if (limit > 0) {
         results.limit(limit);
     }

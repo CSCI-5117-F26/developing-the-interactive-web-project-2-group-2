@@ -6,15 +6,54 @@ export async function load({request, url, locals}) {
     const uid = locals.user.id;
     const filter = url.searchParams.get('filter');
     const query = url.searchParams.get('query');
+    const schedule = url.searchParams.get('schedule');
 
     let activities = await db.getActivities();
 
     if (filter == 'upcoming') {
-        activities = await db.getUpcomingActivities(0, uid);
+        activities = await db.getUpcomingActivities();
     } else if (filter == 'new') {
         activities = await db.getNewActivities(0, uid);
-    } else if (query != null) {
+    } 
+    else if (filter === 'unscheduled') {
+        activities = activities.filter(
+            (activity) => activity.scheduled !== true
+        );
+    }
+    else if (filter === 'scheduled') {
+        activities = activities.filter(
+            (activity) => activity.scheduled === true
+        );
+    }
+    if (query?.trim()) {
         activities = await db.getActivities(query);
+        if (filter === 'unscheduled') {
+            activities = activities.filter(
+                (activity) => activity.scheduled !== true
+            );
+        }
+        else if (filter === 'scheduled') {
+            activities = activities.filter(
+                (activity) => activity.scheduled === true
+            );
+        }
+    }
+    if (schedule === 'all' || schedule === 'scheduled' || schedule === 'unscheduled') {
+        activities = activities.filter((activity) => {
+            const isCreator = activity.creator.$oid === uid;
+            const isParticipant = activity.participants?.some((participant) => participant.id.$oid === uid);
+
+            const isMyActivity = isCreator || isParticipant;
+
+            if (!isMyActivity) return false;
+            if (schedule === 'scheduled') {
+                return activity.scheduled === true;
+            }
+            if (schedule === 'unscheduled') {
+                return activity.scheduled !== true;
+            }
+            return true;
+        });
     }
     const activitieProfiles = [];
     for (const activity of activities) {
@@ -22,5 +61,5 @@ export async function load({request, url, locals}) {
         activitieProfiles.push({ ...activity, creatorProfile });
     }
 
-    return {activities: activitieProfiles}
+    return {activities: activitieProfiles, filter, schedule, query}
 }
