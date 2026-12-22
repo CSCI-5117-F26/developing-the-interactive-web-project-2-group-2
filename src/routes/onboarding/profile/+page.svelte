@@ -12,7 +12,7 @@
 <div id='onboarding'>
     <div>
         <ProfileForm {profile} />
-        <button class="button is-primary" onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
+        <button class="button is-primary onboarding-skip" onclick={()=>{goto(resolve('/onboarding/activities'))}}>Skip</button>
     </div>
     <div>
         <h1 class="label">Bucketlist</h1>
@@ -45,14 +45,22 @@
 
 <style>
     #onboarding {
+        position: relative;
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 2rem;
         align-items: start;
+        min-height: calc(100vh - 6rem);
     }
 
     #bucketlistInput {
         display: flex;
         gap: 0.5rem;
+    }
+
+    .onboarding-skip {
+        position: absolute;
+        right: 0;
+        bottom: 0;
     }
 </style>

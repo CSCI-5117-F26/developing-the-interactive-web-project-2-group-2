@@ -21,6 +21,6 @@
 		<SelectingForm activities={activities} />
 	{/if}
 	<div>
-		<button class="button is-primary" onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
+		<button class="button is-primary is-fullwidth" onclick={() => goto(resolve('/onboarding/create'))}>Skip</button>
 	</div>
 </section>
