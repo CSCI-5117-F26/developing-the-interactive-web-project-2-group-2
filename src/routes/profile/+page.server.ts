@@ -46,11 +46,11 @@ export const actions: Actions = {
             });
             imageUrl = blob.url;
         }
-        else if (defaultProfile){
+        else if (defaultProfile) {
             if (!defaultProfiles[defaultProfile]) {
-            return fail(400, { message: 'Invalid default avatar.' });
-        }
-        imageUrl = defaultProfiles[defaultProfile];
+                return fail(400, { message: 'Invalid default avatar.' });
+            }
+            imageUrl = `default:${defaultProfile}`;
         }
 
         const modifiedProfile = {name, bio, ...(imageUrl ? { image: imageUrl } : {}) };
